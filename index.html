@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<title>Friction Frenzy — The Animal RaceTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   ROOT TOKENS
+═══════════════════════════════════════ */
+:root{
+  --bg:#0a0e1a; --bg2:#111827; --bg3:#1a2235; --card:#1e2d45;
+  --border:rgba(255,255,255,.08);
+  --nb:#00d4ff; --ng:#00ff88; --ny:#ffd700; --nr:#ff4d6d; --no:#ff8c42; --np:#bf5fff;
+  --txt:#e2e8f0; --txt2:#94a3b8;
+  --r:14px; --shadow:0 8px 32px rgba(0,0,0,.5);
+  --ft:'Orbitron',sans-serif; --fb:'Inter',sans-serif;
+  --rabbit:#f472b6; --turtle:#34d399; --hedgehog:#fb923c;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+img{display:none}
+
+/* ═══════════════════════════════════════
+   SCREENS
+═══════════════════════════════════════ */
+.screen{display:none;min-height:100vh;flex-direction:column;animation:scrIn .35s ease}
+.screen.active{display:flex}
+@keyframes scrIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════════
+   SHARED UTILITIES
+═══════════════════════════════════════ */
+.grid-bg::before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(0,212,255,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,.045) 1px,transparent 1px);
+  background-size:52px 52px;animation:gbScroll 12s linear infinite;
+}
+@keyframes gbScroll{to{background-position:0 52px,52px 0}}
+.glow-center::after{
+  content:'';position:absolute;width:700px;height:700px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,212,255,.1) 0%,transparent 68%);
+  top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:0;
+  animation:glowP 4s ease-in-out infinite;
+}
+@keyframes glowP{0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}}
+
+.btn-primary{
+  padding:.75rem 2rem;background:linear-gradient(135deg,var(--nb),#0070cc);
+  border:none;border-radius:50px;font-family:var(--ft);font-size:.9rem;font-weight:700;
+  color:#0a0e1a;cursor:pointer;letter-spacing:1.5px;
+  box-shadow:0 4px 24px rgba(0,212,255,.35);transition:all .2s;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 30px rgba(0,212,255,.5)}
+.btn-ghost{
+  padding:.65rem 1.5rem;background:transparent;
+  border:1.5px solid var(--border);border-radius:50px;
+  font-family:var(--ft);font-size:.82rem;font-weight:700;
+  color:var(--txt2);cursor:pointer;letter-spacing:1px;transition:all .2s;
+}
+.btn-ghost:hover{border-color:var(--nb);color:var(--nb)}
+.section-tag{
+  font-family:var(--fb);font-weight:700;font-size:.68rem;letter-spacing:4px;
+  text-transform:uppercase;color:var(--nb);border:1px solid rgba(0,212,255,.3);
+  padding:.22rem .9rem;border-radius:20px;background:rgba(0,212,255,.06);
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════════
+   SCREEN 1 — FRONT PAGE
+═══════════════════════════════════════ */
+#s-front{
+  align-items:center;justify-content:center;padding:2rem 1rem;
+  position:relative;overflow:hidden;
+  background:var(--bg);
+}
+.scanline{position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.025) 3px,rgba(0,0,0,.025) 4px)}
+.front-wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:1.5rem;max-width:580px;width:100%}
+.front-brand{animation:fadeDown .7s ease both}
+.front-logo{
+  font-family:var(--ft);font-weight:900;font-size:clamp(2.8rem,11vw,5.8rem);
+  line-height:.92;text-align:center;letter-spacing:2px;
+  background:linear-gradient(135deg,#fff 0%,var(--nb) 45%,var(--ng) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 48px rgba(0,212,255,.55));
+  animation:fadeDown .7s .1s ease both,logoBreathe 4s 1s ease-in-out infinite;
+}
+@keyframes logoBreathe{0%,100%{filter:drop-shadow(0 0 32px rgba(0,212,255,.4))}50%{filter:drop-shadow(0 0 70px rgba(0,212,255,.9))}}
+.front-tagline{
+  font-size:clamp(.78rem,2.5vw,1rem);font-weight:600;color:var(--txt2);
+  letter-spacing:3px;text-transform:uppercase;
+  animation:fadeDown .7s .2s ease both;
+}
+.front-animals{
+  display:flex;gap:clamp(.8rem,3vw,2rem);justify-content:center;align-items:flex-end;
+  animation:fadeUp .9s .35s ease both;
+}
+.fa{display:flex;flex-direction:column;align-items:center;gap:.4rem;position:relative}
+.fa-token{
+  width:clamp(62px,13vw,88px);height:clamp(62px,13vw,88px);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(1.8rem,5.5vw,2.6rem);
+  border:2px solid rgba(255,255,255,.12);position:relative;z-index:1;
+}
+.fa-token.r{background:radial-gradient(135deg at 30% 30%,#f9a8d4,#be185d);box-shadow:0 0 28px rgba(244,114,182,.4)}
+.fa-token.t{background:radial-gradient(135deg at 30% 30%,#6ee7b7,#059669);box-shadow:0 0 28px rgba(52,211,153,.4)}
+.fa-token.h{background:radial-gradient(135deg at 30% 30%,#fdba74,#c2410c);box-shadow:0 0 28px rgba(251,146,60,.4)}
+.fa:nth-child(1) .fa-token{animation:bounce1 2.2s 0s ease-in-out infinite}
+.fa:nth-child(2) .fa-token{animation:bounce1 2.2s .35s ease-in-out infinite}
+.fa:nth-child(3) .fa-token{animation:bounce1 2.2s .7s ease-in-out infinite}
+@keyframes bounce1{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+.fa-shadow{width:60%;height:10px;border-radius:50%;margin-top:-4px;filter:blur(5px);opacity:.5;animation:shadowB 2.2s ease-in-out infinite}
+.fa:nth-child(1) .fa-shadow{background:var(--rabbit);animation-delay:0s}
+.fa:nth-child(2) .fa-shadow{background:var(--turtle);animation-delay:.35s}
+.fa:nth-child(3) .fa-shadow{background:var(--hedgehog);animation-delay:.7s}
+@keyframes shadowB{0%,100%{transform:scaleX(.85);opacity:.4}50%{transform:scaleX(1.1);opacity:.65}}
+.fa-name{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.front-surfaces{
+  display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;
+  animation:fadeUp .9s .5s ease both;
+}
+.fs-pill{
+  display:flex;align-items:center;gap:.35rem;padding:.28rem .7rem;border-radius:20px;
+  font-size:.7rem;font-weight:600;color:var(--txt2);
+  border:1px solid var(--border);background:var(--card);
+}
+.fs-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.front-cta{display:flex;flex-direction:column;align-items:center;gap:.65rem;animation:fadeUp .9s .6s ease both}
+.front-play{
+  width:min(260px,80vw);padding:1.05rem 2rem;
+  background:linear-gradient(135deg,var(--nb),#0065cc);
+  border:none;border-radius:50px;font-family:var(--ft);
+  font-size:clamp(.95rem,3.5vw,1.2rem);font-weight:700;
+  color:#0a0e1a;cursor:pointer;letter-spacing:2px;
+  box-shadow:0 0 0 0 rgba(0,212,255,.4);
+  animation:ctaRing 2.5s 1.5s ease-in-out infinite;
+  transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden;
+}
+.front-play::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.18),transparent);
+  opacity:0;transition:opacity .2s}
+.front-play:hover{transform:translateY(-3px) scale(1.03)}
+.front-play:hover::after{opacity:1}
+@keyframes ctaRing{0%,100%{box-shadow:0 0 0 0 rgba(0,212,255,.5),0 6px 28px rgba(0,212,255,.3)}60%{box-shadow:0 0 0 14px rgba(0,212,255,0),0 6px 28px rgba(0,212,255,.5)}}
+.front-hint{font-size:.7rem;color:var(--txt2);letter-spacing:1px}
+
+/* ═══════════════════════════════════════
+   SCREEN 2 — HOW TO PLAY
+═══════════════════════════════════════ */
+#s-how{
+  align-items:center;padding:2rem 1rem;
+  background:var(--bg);position:relative;overflow:hidden;
+}
+.how-wrap{position:relative;z-index:1;max-width:600px;width:100%;display:flex;flex-direction:column;gap:1.2rem}
+.how-header{text-align:center;display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.how-title{font-family:var(--ft);font-size:clamp(1.4rem,6vw,2.2rem);font-weight:900;
+  background:linear-gradient(135deg,var(--nb),var(--ng));-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text}
+.steps-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.step-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:1rem;display:flex;flex-direction:column;gap:.5rem;
+  transition:transform .2s;
+}
+.step-card:hover{transform:translateY(-3px)}
+.step-num{font-family:var(--ft);font-size:.7rem;color:var(--nb);letter-spacing:2px}
+.step-icon{font-size:2rem;line-height:1}
+.step-title{font-weight:800;font-size:.88rem;color:var(--txt)}
+.step-desc{font-size:.76rem;color:var(--txt2);line-height:1.5}
+.events-row{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.ev-card{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:.6rem .4rem;text-align:center}
+.ev-icon{font-size:1.4rem;margin-bottom:.25rem}
+.ev-name{font-size:.65rem;font-weight:700;margin-bottom:.2rem}
+.ev-desc{font-size:.6rem;color:var(--txt2);line-height:1.3}
+.animals-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.an-card{background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:.75rem .5rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.an-emoji{font-size:1.8rem}
+.an-name{font-size:.72rem;font-weight:800}
+.an-trait{font-size:.62rem;color:var(--txt2);line-height:1.3}
+.how-nav{display:flex;gap:.6rem;justify-content:center}
+
+/* ═══════════════════════════════════════
+   SCREEN 3 — ANIMAL SELECT
+═══════════════════════════════════════ */
+#s-pick{
+  align-items:center;justify-content:center;padding:2rem 1rem;
+  background:var(--bg);position:relative;overflow:hidden;
+}
+.pick-wrap{position:relative;z-index:1;max-width:580px;width:100%;display:flex;flex-direction:column;align-items:center;gap:1.3rem}
+.pick-title{font-family:var(--ft);font-size:clamp(1.2rem,5vw,1.8rem);font-weight:900;
+  background:linear-gradient(135deg,var(--nb),var(--ng));-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;text-align:center}
+.pick-subtitle{font-size:.8rem;color:var(--txt2);text-align:center}
+.pick-player-label{font-family:var(--ft);font-size:.72rem;letter-spacing:2px;text-transform:uppercase}
+.pick-animals{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.pick-card{
+  width:clamp(130px,28vw,165px);
+  background:var(--card);border:2px solid var(--border);border-radius:16px;
+  padding:1.2rem .8rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;
+  cursor:pointer;transition:all .22s;position:relative;overflow:hidden;
+}
+.pick-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .22s;
+  background:linear-gradient(135deg,rgba(255,255,255,.04),transparent)}
+.pick-card:hover{transform:translateY(-5px)}
+.pick-card:hover::before{opacity:1}
+.pick-card.selected{transform:translateY(-6px) scale(1.04)}
+.pick-emoji{font-size:clamp(2.2rem,7vw,3rem);transition:transform .3s}
+.pick-card.selected .pick-emoji{animation:pickWiggle .4s ease}
+@keyframes pickWiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.pick-name{font-family:var(--ft);font-size:.78rem;font-weight:700}
+.pick-trait-badge{font-size:.62rem;font-weight:600;padding:.18rem .5rem;border-radius:20px;text-align:center;line-height:1.3}
+.pick-stats{width:100%;display:flex;flex-direction:column;gap:.25rem}
+.stat-row{display:flex;justify-content:space-between;align-items:center;font-size:.62rem}
+.stat-label{color:var(--txt2);font-weight:600}
+.stat-bar{flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:3px;margin:0 .4rem;overflow:hidden}
+.stat-fill{height:100%;border-radius:3px;transition:width .5s ease}
+.pick-check{position:absolute;top:.5rem;right:.5rem;width:22px;height:22px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;opacity:0;transform:scale(0);transition:all .2s}
+.pick-card.selected .pick-check{opacity:1;transform:scale(1)}
+.pick-nav{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:100%}
+.pick-proceed{width:min(280px,85%)}
+
+/* ═══════════════════════════════════════
+   SCREEN 4 — RACE SETUP
+═══════════════════════════════════════ */
+#s-setup{
+  align-items:center;justify-content:center;padding:2rem 1rem;
+  background:var(--bg);position:relative;overflow:hidden;
+}
+.setup-wrap{position:relative;z-index:1;max-width:460px;width:100%;display:flex;flex-direction:column;gap:1rem}
+.setup-title{font-family:var(--ft);font-size:clamp(1.1rem,4.5vw,1.6rem);font-weight:900;
+  background:linear-gradient(135deg,var(--nb),var(--ng));-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;text-align:center}
+.setup-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.3rem;box-shadow:var(--shadow)}
+.setup-card h3{font-family:var(--ft);font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--nb);margin-bottom:.8rem}
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.8rem}
+.mode-btn{padding:.6rem;border:1.5px solid var(--border);border-radius:10px;background:transparent;
+  color:var(--txt2);font-family:var(--fb);font-weight:700;font-size:.8rem;cursor:pointer;transition:all .2s}
+.mode-btn.active{border-color:var(--nb);color:var(--nb);background:rgba(0,212,255,.08)}
+.field-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.55rem}
+.field-row label{font-size:.74rem;font-weight:600;color:var(--txt2);min-width:58px}
+.field-row input{flex:1;background:var(--bg3);border:1.5px solid var(--border);border-radius:8px;
+  padding:.38rem .65rem;font-family:var(--fb);font-weight:600;font-size:.86rem;color:var(--txt);
+  outline:none;transition:border-color .2s}
+.field-row input:focus{border-color:var(--nb)}
+.chosen-animal{display:flex;align-items:center;gap:.5rem;padding:.4rem .6rem;
+  background:var(--bg3);border-radius:8px;border:1px solid var(--border);font-size:.8rem;font-weight:600}
+.diff-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+.diff-btn{padding:.45rem .2rem;border:1.5px solid var(--border);border-radius:8px;
+  background:transparent;color:var(--txt2);font-family:var(--fb);font-weight:700;
+  font-size:.74rem;cursor:pointer;transition:all .2s;text-align:center}
+.diff-btn.active{border-color:var(--ng);color:var(--ng);background:rgba(0,255,136,.08)}
+.setup-nav{display:flex;gap:.5rem}
+.setup-nav .btn-primary{flex:1}
+
+/* ═══════════════════════════════════════
+   SCREEN 5 — GAME
+═══════════════════════════════════════ */
+#s-game{background:var(--bg)}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:.5rem .9rem;
+  background:rgba(10,14,26,.96);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(10px);position:sticky;top:0;z-index:200;flex-wrap:wrap;gap:.3rem}
+.tb-logo{font-family:var(--ft);font-size:.85rem;font-weight:700;
+  background:linear-gradient(90deg,var(--nb),var(--ng));-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;letter-spacing:1px}
+.turn-pill{padding:.26rem .8rem;border-radius:20px;font-weight:700;font-size:.76rem;
+  transition:background .4s,color .4s;white-space:nowrap}
+.tb-right{display:flex;align-items:center;gap:.4rem}
+.tb-sound,.tb-quit{background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;padding:.26rem .55rem;font-family:var(--fb);font-weight:700;
+  font-size:.74rem;cursor:pointer;transition:all .2s;color:var(--txt2)}
+.tb-sound:hover{border-color:var(--ny);color:var(--ny)}
+.tb-quit:hover{border-color:var(--nr);color:var(--nr)}
+
+/* Timer */
+.turn-timer{height:4px;background:var(--bg3);position:relative;overflow:hidden}
+.timer-bar{height:100%;width:100%;transition:width .1s linear;border-radius:0 2px 2px 0}
+
+.pstrip{display:flex;gap:.4rem;padding:.5rem .9rem;overflow-x:auto;
+  background:var(--bg2);border-bottom:1px solid var(--border);scrollbar-width:none}
+.pstrip::-webkit-scrollbar{display:none}
+.pc{display:flex;align-items:center;gap:.4rem;background:var(--card);
+  border:1.5px solid var(--border);border-radius:10px;padding:.36rem .6rem;
+  min-width:125px;flex-shrink:0;transition:all .3s}
+.pc.active{transform:scale(1.05);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.pav{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:.9rem;flex-shrink:0}
+.pn{font-weight:700;font-size:.73rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:76px}
+.pp{font-size:.62rem;color:var(--txt2);font-weight:500}
+.pscore{font-size:.62rem;font-weight:700;margin-left:auto}
+
+.bstrip{display:flex;gap:.28rem;flex-wrap:wrap;justify-content:center;
+  padding:.25rem .9rem;background:var(--bg2);border-bottom:1px solid var(--border)}
+.bdg{display:flex;align-items:center;gap:.2rem;background:rgba(255,215,0,.08);
+  border:1px solid rgba(255,215,0,.2);border-radius:20px;padding:.14rem .45rem;
+  font-size:.62rem;font-weight:700;color:var(--ny)}
+
+/* TRACK */
+.track-vp{flex:1;overflow:hidden;position:relative;min-height:230px;background:var(--bg)}
+.race-scroll{position:absolute;inset:0;overflow:hidden}
+.race-track{position:absolute;top:0;left:0;height:100%;display:flex;align-items:stretch;
+  will-change:transform;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+
+/* Animated zone backgrounds */
+.zone{display:flex;flex-direction:column;flex-shrink:0;position:relative;overflow:hidden}
+.zone-lbl{position:absolute;top:5px;left:7px;font-family:var(--ft);font-size:.56rem;
+  font-weight:700;letter-spacing:1px;text-transform:uppercase;opacity:.8;z-index:3}
+.zone-mu{position:absolute;top:5px;right:7px;font-size:.54rem;font-weight:600;opacity:.65;z-index:3;
+  background:rgba(0,0,0,.5);padding:2px 5px;border-radius:4px}
+.zone-tiles{display:flex;align-items:center;gap:4px;padding:0 7px;
+  position:absolute;bottom:14px;left:0;right:0;z-index:3}
+
+/* Zone terrain animations */
+.zone-terrain{position:absolute;inset:0;z-index:1;overflow:hidden}
+.road-zone{background:linear-gradient(180deg,#0f1a2e,#1a2540 55%,#0c1520)}
+.ice-zone{background:linear-gradient(180deg,#071e38,#0c3558 55%,#071828)}
+.grass-zone{background:linear-gradient(180deg,#052010,#0a3d1a 55%,#031510)}
+.sand-zone{background:linear-gradient(180deg,#1a0f00,#3d1f00 55%,#150900)}
+
+/* Moving terrain elements */
+.cloud{position:absolute;width:clamp(40px,8vw,70px);height:clamp(14px,3vw,22px);
+  border-radius:50px;background:rgba(255,255,255,.04);top:15%;
+  animation:cloudMove 8s linear infinite}
+@keyframes cloudMove{from{transform:translateX(100%)}to{transform:translateX(-200%)}}
+.grass-blade{position:absolute;bottom:60px;width:3px;border-radius:2px 2px 0 0;
+  background:linear-gradient(to top,#052010,#22c55e);animation:sway 2s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.snow-flake{position:absolute;font-size:.8rem;animation:snowFall linear infinite;opacity:.3}
+@keyframes snowFall{from{transform:translateY(-20px) rotate(0)}to{transform:translateY(100%) rotate(360deg)}}
+.sand-particle{position:absolute;width:2px;height:2px;border-radius:50%;
+  background:rgba(251,191,36,.3);animation:sandDrift linear infinite}
+@keyframes sandDrift{from{transform:translate(0,0)}to{transform:translate(40px,-30px);opacity:0}}
+
+.tile{border-radius:9px;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:1px;flex-shrink:0;position:relative;
+  border:1.5px solid rgba(255,255,255,.09);cursor:default;transition:transform .15s;
+  font-size:clamp(.8rem,1.9vw,1rem)}
+.tile:hover{transform:scale(1.1);z-index:5}
+.tile-num{position:absolute;top:2px;left:3px;font-size:.42rem;font-weight:700;color:rgba(255,255,255,.28);line-height:1}
+.tile-ev{position:absolute;bottom:2px;right:2px;font-size:.5rem;line-height:1}
+.tile.road  {background:linear-gradient(145deg,#2d3f55,#1e2d3d)}
+.tile.ice   {background:linear-gradient(145deg,#0c6480,#0a4d6e);border-color:rgba(0,212,255,.28)}
+.tile.grass {background:linear-gradient(145deg,#14532d,#166534)}
+.tile.sand  {background:linear-gradient(145deg,#78350f,#92400e)}
+.tile.start {background:linear-gradient(145deg,#1d4ed8,#2563eb);border-color:rgba(96,165,250,.4)}
+.tile.finish{background:linear-gradient(145deg,#92400e,#b45309);
+  border-color:rgba(251,191,36,.55);animation:finGlow 1s ease-in-out infinite alternate}
+@keyframes finGlow{to{box-shadow:0 0 18px rgba(251,191,36,.65);border-color:rgba(251,191,36,.95)}}
+
+/* Particle container per tile */
+.tile-particles{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.particle{position:absolute;width:5px;height:5px;border-radius:50%;
+  pointer-events:none;animation:pFly .7s ease forwards}
+@keyframes pFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:var(--pv) scale(0)}}
+
+/* Token */
+.token{position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  display:flex;gap:2px;z-index:10}
+.tok-chip{border-radius:50%;border:2px solid rgba(255,255,255,.7);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);animation:tokFloat 2s ease-in-out infinite}
+@keyframes tokFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* Minimap */
+.minimap{position:absolute;top:6px;right:6px;background:rgba(10,14,26,.88);
+  border:1px solid var(--border);border-radius:7px;padding:4px 6px;
+  display:flex;gap:2px;align-items:center;z-index:50;backdrop-filter:blur(4px)}
+.mm{width:6px;height:6px;border-radius:2px;transition:transform .2s,box-shadow .2s}
+.mm.cur{transform:scale(1.8);box-shadow:0 0 4px white}
+
+/* Zone entry banner */
+.zone-banner{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  background:rgba(10,14,26,.92);border:1px solid var(--border);
+  border-radius:12px;padding:.6rem 1.2rem;z-index:60;
+  display:flex;flex-direction:column;align-items:center;gap:.2rem;
+  animation:bannerPop .3s ease;backdrop-filter:blur(8px);
+}
+@keyframes bannerPop{from{opacity:0;transform:translate(-50%,-50%) scale(.8)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.zb-name{font-family:var(--ft);font-size:clamp(.8rem,2.5vw,1rem);font-weight:700}
+.zb-fact{font-size:.72rem;color:var(--txt2);text-align:center;max-width:200px;line-height:1.4}
+.zb-mu{font-size:.65rem;font-weight:700;padding:.15rem .45rem;border-radius:10px;margin-top:.1rem}
+
+/* Surface legend */
+.surf-strip{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:center;
+  padding:.3rem .9rem;background:var(--bg);border-top:1px solid var(--border)}
+.surf-tag{display:flex;align-items:center;gap:.25rem;padding:.14rem .45rem;border-radius:20px;
+  font-size:.62rem;font-weight:600;color:var(--txt2);border:1px solid var(--border);background:var(--bg3)}
+.sdot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* Controls */
+.ctrl{background:var(--bg2);border-top:1px solid var(--border);
+  padding:.8rem .9rem;display:flex;align-items:center;justify-content:center;gap:.9rem;flex-wrap:wrap}
+.spin-wrap{position:relative;flex-shrink:0}
+#spinC{display:block;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.06),0 6px 28px rgba(0,0,0,.5)}
+.spin-ndl{position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;
+  border-top:22px solid var(--ny);filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));z-index:5;pointer-events:none}
+.spin-ctr{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:13px;height:13px;background:var(--bg);border-radius:50%;
+  border:2px solid rgba(255,255,255,.18);z-index:6;pointer-events:none}
+.spin-info{display:flex;flex-direction:column;align-items:center;gap:.45rem;min-width:145px}
+.spin-txt{font-family:var(--ft);font-size:clamp(.76rem,2.3vw,.95rem);color:var(--nb);
+  text-align:center;min-height:2.1em;line-height:1.3}
+.spin-btn{padding:.58rem 1.6rem;background:linear-gradient(135deg,var(--nr),#c8003a);
+  border:none;border-radius:30px;font-family:var(--ft);font-size:.85rem;font-weight:700;
+  color:white;cursor:pointer;letter-spacing:1px;box-shadow:0 4px 18px rgba(255,77,109,.35);transition:all .2s}
+.spin-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 22px rgba(255,77,109,.5)}
+.spin-btn:disabled{opacity:.38;cursor:not-allowed}
+
+/* ═══════════════════════════════════════
+   SCREEN 6 — WIN / CERTIFICATE
+═══════════════════════════════════════ */
+#s-win{
+  align-items:center;justify-content:center;padding:2rem 1rem;
+  background:radial-gradient(ellipse 80% 50% at 50% 20%,rgba(255,215,0,.12) 0%,transparent 70%),var(--bg);
+  position:relative;overflow:hidden;
+}
+.confetti-l{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.cp{position:absolute;border-radius:2px;animation:cpf linear infinite}
+@keyframes cpf{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+.cert{
+  position:relative;z-index:1;background:var(--bg2);
+  border:1px solid rgba(255,215,0,.25);border-radius:22px;
+  padding:1.8rem 1.4rem;max-width:420px;width:100%;
+  box-shadow:0 0 60px rgba(255,215,0,.1),var(--shadow);text-align:center;
+  background-image:
+    linear-gradient(rgba(255,215,0,.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,215,0,.02) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+.cert-header{font-family:var(--fb);font-size:.62rem;letter-spacing:3px;text-transform:uppercase;
+  color:var(--txt2);margin-bottom:.4rem}
+.cert-trophy{font-size:clamp(2.8rem,9vw,4rem);animation:trophyIn .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes trophyIn{from{transform:scale(0) rotate(-25deg)}to{transform:scale(1) rotate(0)}}
+.cert-hl{font-family:var(--ft);font-size:clamp(1rem,4.5vw,1.55rem);
+  background:linear-gradient(135deg,var(--ny),var(--no));-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;margin:.3rem 0}
+.cert-name{font-family:var(--ft);font-size:clamp(.9rem,3.5vw,1.2rem);margin-bottom:.2rem}
+.cert-date{font-size:.65rem;color:var(--txt2);margin-bottom:1rem}
+.cert-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,215,0,.3),transparent);margin:.7rem 0}
+.cert-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.7rem 0}
+.cs{background:var(--bg3);border-radius:10px;padding:.5rem .35rem}
+.cs strong{display:block;font-family:var(--ft);font-size:1.1rem;color:var(--nb)}
+.cs span{font-size:.6rem;color:var(--txt2);font-weight:600}
+.cert-grade{display:inline-block;padding:.3rem 1rem;border-radius:20px;
+  font-family:var(--ft);font-size:.75rem;font-weight:700;letter-spacing:1px;margin:.5rem 0}
+.cert-badges{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:center;margin:.5rem 0}
+.cert-badge-item{background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.25);
+  border-radius:20px;padding:.15rem .5rem;font-size:.64rem;font-weight:700;color:var(--ny)}
+.cert-btns{display:flex;gap:.45rem;margin-top:1rem;flex-wrap:wrap}
+.cert-btn{flex:1;min-width:100px;padding:.6rem;border:none;border-radius:10px;
+  font-family:var(--ft);font-size:.78rem;cursor:pointer;transition:all .2s;font-weight:700;letter-spacing:.5px}
+.cert-btn:hover{transform:translateY(-2px)}
+.cert-btn.again{background:linear-gradient(135deg,var(--nb),#0070cc);color:#0a0e1a}
+.cert-btn.lb{background:linear-gradient(135deg,var(--ny),var(--no));color:#0a0e1a}
+.cert-btn.menu{background:var(--bg3);color:var(--txt2);border:1px solid var(--border)}
+
+/* ═══════════════════════════════════════
+   SCREEN 7 — LEADERBOARD
+═══════════════════════════════════════ */
+#s-lb{
+  align-items:center;padding:2rem 1rem;
+  background:var(--bg);position:relative;overflow:hidden;
+}
+.lb-wrap{position:relative;z-index:1;max-width:500px;width:100%;display:flex;flex-direction:column;gap:1rem}
+.lb-title{font-family:var(--ft);font-size:clamp(1.3rem,5vw,1.9rem);font-weight:900;
+  background:linear-gradient(135deg,var(--ny),var(--no));-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;text-align:center}
+.lb-list{display:flex;flex-direction:column;gap:.4rem}
+.lb-row{display:flex;align-items:center;gap:.6rem;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;padding:.55rem .8rem;transition:all .2s}
+.lb-row:hover{transform:translateX(3px)}
+.lb-rank{font-family:var(--ft);font-size:.9rem;font-weight:700;min-width:28px;text-align:center}
+.lb-animal{font-size:1.2rem}
+.lb-info{flex:1}
+.lb-player{font-weight:700;font-size:.82rem}
+.lb-detail{font-size:.66rem;color:var(--txt2)}
+.lb-score{font-family:var(--ft);font-size:.88rem;font-weight:700}
+.lb-empty{text-align:center;color:var(--txt2);font-size:.85rem;padding:2rem}
+.lb-nav{display:flex;gap:.5rem;justify-content:center}
+.lb-clear{background:transparent;border:1.5px solid var(--border);border-radius:8px;
+  padding:.4rem .9rem;font-family:var(--fb);font-weight:700;font-size:.75rem;
+  color:var(--txt2);cursor:pointer;transition:all .2s}
+.lb-clear:hover{border-color:var(--nr);color:var(--nr)}
+
+/* ═══════════════════════════════════════
+   OVERLAYS / MODALS
+═══════════════════════════════════════ */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:900;
+  align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(6px)}
+.ov.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:20px;
+  padding:1.4rem;max-width:430px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.6);
+  animation:mIn .28s cubic-bezier(.34,1.56,.64,1)}
+@keyframes mIn{from{transform:scale(.72) translateY(28px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.m-icon{text-align:center;font-size:2.5rem;margin-bottom:.42rem}
+.m-title{font-family:var(--ft);font-size:clamp(1rem,4vw,1.35rem);text-align:center;margin-bottom:.52rem;color:var(--txt)}
+.m-body{font-size:.86rem;color:var(--txt2);text-align:center;margin-bottom:.85rem;line-height:1.55}
+
+/* Challenge */
+.c-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:.9rem;margin-bottom:.7rem}
+.c-timer{height:4px;background:rgba(255,255,255,.08);border-radius:2px;margin-bottom:.6rem;overflow:hidden}
+.c-timer-bar{height:100%;border-radius:2px;transition:width .1s linear}
+.c-q{font-weight:700;font-size:clamp(.86rem,2.8vw,.96rem);color:var(--txt);margin-bottom:.65rem;text-align:center;line-height:1.4}
+.c-grid{display:grid;grid-template-columns:1fr 1fr;gap:.42rem}
+.c-ans{background:var(--card);border:1.5px solid var(--border);border-radius:8px;
+  padding:.46rem .36rem;font-family:var(--fb);font-weight:600;font-size:.78rem;
+  color:var(--txt);cursor:pointer;transition:all .15s;text-align:center}
+.c-ans:hover:not(:disabled){border-color:var(--nb);color:var(--nb)}
+.c-ans.correct{background:rgba(0,255,136,.1);border-color:var(--ng);color:var(--ng)}
+.c-ans.wrong{background:rgba(255,77,109,.1);border-color:var(--nr);color:var(--nr)}
+.c-ans:disabled{cursor:default}
+.hint-row{display:flex;align-items:center;gap:.4rem;margin-bottom:.42rem}
+.hint-toggle{background:none;border:1.5px dashed var(--border);border-radius:8px;
+  padding:.22rem .6rem;font-family:var(--fb);font-weight:600;font-size:.7rem;
+  color:var(--txt2);cursor:pointer;transition:all .2s}
+.hint-toggle:hover{border-color:var(--ny);color:var(--ny)}
+.hint-box{background:rgba(255,215,0,.06);border:1px solid rgba(255,215,0,.2);
+  border-radius:6px;padding:.4rem .55rem;font-size:.74rem;color:var(--ny);
+  display:none;margin-bottom:.38rem;line-height:1.4}
+.hint-box.show{display:block}
+.explain-box{background:rgba(0,255,136,.06);border-left:3px solid var(--ng);
+  border-radius:0 8px 8px 0;padding:.45rem .68rem;font-size:.76rem;color:#86efac;
+  line-height:1.5;margin-bottom:.65rem;display:none}
+.explain-box.show{display:block}
+.m-btn{width:100%;padding:.65rem;border:none;border-radius:10px;font-family:var(--ft);
+  font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;letter-spacing:.5px}
+.m-btn:hover{transform:translateY(-1px)}
+.m-btn.primary{background:linear-gradient(135deg,var(--nb),#0070cc);color:#0a0e1a}
+.m-btn.danger{background:linear-gradient(135deg,var(--nr),#c8003a);color:white}
+.m-btn-row{display:flex;gap:.44rem}
+.m-btn-row .m-btn{flex:1}
+
+/* Event / Zone banner */
+.flash{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:var(--ft);font-size:clamp(1.2rem,4.5vw,1.9rem);font-weight:700;
+  color:white;text-align:center;padding:.5rem 1.3rem;border-radius:14px;
+  pointer-events:none;z-index:1000;animation:flashPop 1.3s ease forwards;white-space:pre-line;line-height:1.3}
+@keyframes flashPop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}
+  25%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}
+  70%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-58%) scale(1)}}
+
+/* Settings */
+.settings-row{display:flex;align-items:center;justify-content:space-between;
+  padding:.55rem 0;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border-bottom:none}
+.sr-label{font-weight:700;font-size:.82rem}
+.sr-sub{font-size:.68rem;color:var(--txt2)}
+.toggle{width:40px;height:22px;border-radius:11px;border:none;cursor:pointer;
+  position:relative;transition:background .3s;flex-shrink:0}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;
+  background:white;top:3px;left:3px;transition:transform .3s}
+.toggle.on{background:var(--ng)}
+.toggle.on::after{transform:translateX(18px)}
+.toggle.off{background:var(--bg3)}
+
+@media(max-width:480px){
+  .steps-grid{grid-template-columns:1fr}
+  .events-row{grid-template-columns:repeat(2,1fr)}
+  .c-grid{grid-template-columns:1fr}
+  .cert-stats{grid-template-columns:repeat(2,1fr)}
+  .cert-btns{flex-direction:column}
+  .pick-animals{gap:.6rem}
+  .pick-card{width:clamp(105px,28vw,140px)}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ S1: FRONT PAGE ══════════════ -->
+<div id="s-front" class="screen active grid-bg glow-center">
+  <div style="position:absolute;inset:0;pointer-events:none;z-index:1;
+    background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.02) 3px,rgba(0,0,0,.02) 4px)"></div>
+  <div class="front-wrap">
+    <div class="front-brand section-tag" style="animation:fadeDown .7s ease both">⚡ Decipher Academy Presents</div>
+    <div class="front-logo">FRICTION<br>FRENZY</div>
+    <div class="front-tagline">The Animal RaceTrack</div>
+    <div class="front-animals">
+      <div class="fa"><div class="fa-token r">🐰</div><div class="fa-shadow"></div><div class="fa-name" style="color:var(--rabbit)">Rabbit</div></div>
+      <div class="fa"><div class="fa-token t">🐢</div><div class="fa-shadow"></div><div class="fa-name" style="color:var(--turtle)">Turtle</div></div>
+      <div class="fa"><div class="fa-token h">🦔</div><div class="fa-shadow"></div><div class="fa-name" style="color:var(--hedgehog)">Hedgehog</div></div>
+    </div>
+    <div class="front-surfaces">
+      <div class="fs-pill"><div class="fs-dot" style="background:#334155"></div>Road μ=0.25</div>
+      <div class="fs-pill"><div class="fs-dot" style="background:#0ea5e9"></div>Ice μ=0.05</div>
+      <div class="fs-pill"><div class="fs-dot" style="background:#16a34a"></div>Grass μ=0.45</div>
+      <div class="fs-pill"><div class="fs-dot" style="background:#d97706"></div>Sand μ=0.85</div>
+    </div>
+    <div class="front-cta">
+      <button class="front-play" onclick="goTo('s-how')">🏁 &nbsp;PLAY NOW</button>
+      <div class="front-hint">Spin · Race · Learn Physics</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ S2: HOW TO PLAY ══════════════ -->
+<div id="s-how" class="screen grid-bg">
+  <div style="position:relative;z-index:1;flex:1;overflow-y:auto;padding:1.5rem 1rem;display:flex;flex-direction:column;align-items:center;gap:1.1rem">
+    <div class="how-wrap">
+      <div class="how-header">
+        <div class="section-tag">Instructions</div>
+        <div class="how-title">How To Play</div>
+        <p style="font-size:.78rem;color:var(--txt2);max-width:380px;text-align:center;line-height:1.5">
+          Race your animal from <strong style="color:var(--nb)">START</strong> to <strong style="color:var(--ny)">FINISH</strong> across four friction surfaces. Answer science questions to earn bonus moves!
+        </p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">STEP 01</div>
+          <div class="step-icon">🎯</div>
+          <div class="step-title">Spin the Wheel</div>
+          <div class="step-desc">Each turn, tap SPIN. The wheel decides how far you move: 1, 2, 3 spaces, a Speed Boost ×2, Slip Back −2, or Lose a Turn.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">STEP 02</div>
+          <div class="step-icon">🐾</div>
+          <div class="step-title">Move Your Racer</div>
+          <div class="step-desc">Your animal token moves step by step across the board. Different surfaces affect your speed based on their friction coefficient (μ).</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">STEP 03</div>
+          <div class="step-icon">❓</div>
+          <div class="step-title">Answer Challenges</div>
+          <div class="step-desc">Land on a Challenge tile and answer a friction science question. Correct answer = +1 bonus move! Use hints if you're stuck.</div>
+        </div>
+        <div class="step-card">
+          <div class="step-num">STEP 04</div>
+          <div class="step-icon">🏆</div>
+          <div class="step-title">Reach the Finish</div>
+          <div class="step-desc">First animal to reach tile 31 wins the race and earns a Champion Certificate. Your score goes on the Leaderboard!</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-tag" style="margin-bottom:.6rem">Tile Events</div>
+        <div class="events-row">
+          <div class="ev-card"><div class="ev-icon">⚡</div><div class="ev-name" style="color:var(--ny)">Boost</div><div class="ev-desc">Move +1 extra space forward</div></div>
+          <div class="ev-card"><div class="ev-icon">🍌</div><div class="ev-name" style="color:var(--nr)">Slip</div><div class="ev-desc">Slide back 2 spaces — friction is low!</div></div>
+          <div class="ev-card"><div class="ev-icon">❓</div><div class="ev-name" style="color:var(--np)">Challenge</div><div class="ev-desc">Answer a science question for +1 bonus</div></div>
+          <div class="ev-card"><div class="ev-icon">🐾</div><div class="ev-name" style="color:var(--nr)">Lose Turn</div><div class="ev-desc">High friction stops you — skip next turn</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-tag" style="margin-bottom:.6rem">Animal Abilities</div>
+        <div class="animals-row">
+          <div class="an-card" style="border-color:rgba(244,114,182,.3)">
+            <div class="an-emoji">🐰</div>
+            <div class="an-name" style="color:var(--rabbit)">Rabbit</div>
+            <div class="an-trait">Fast but slips on Ice tiles (low friction = poor grip)</div>
+          </div>
+          <div class="an-card" style="border-color:rgba(52,211,153,.3)">
+            <div class="an-emoji">🐢</div>
+            <div class="an-name" style="color:var(--turtle)">Turtle</div>
+            <div class="an-trait">Slow but immune to Lose-Turn events (steady wins!)</div>
+          </div>
+          <div class="an-card" style="border-color:rgba(251,146,60,.3)">
+            <div class="an-emoji">🦔</div>
+            <div class="an-name" style="color:var(--hedgehog)">Hedgehog</div>
+            <div class="an-trait">Rolls on Road tiles for a +1 bonus (spines grip road)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="how-nav">
+        <button class="btn-ghost" onclick="goTo('s-front')">← Back</button>
+        <button class="btn-primary" onclick="goTo('s-pick')">Pick Your Animal →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ S3: ANIMAL SELECT ══════════════ -->
+<div id="s-pick" class="screen grid-bg glow-center">
+  <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem">
+    <div class="pick-wrap">
+      <div class="section-tag">Choose Your Racer</div>
+      <div class="pick-title">Pick Your Animal</div>
+      <div class="pick-subtitle" id="pickSubtitle">Player 1 — select your racer below</div>
+
+      <div class="pick-animals" id="pickAnimals">
+        <div class="pick-card" data-k="rabbit" onclick="selectAnimal('rabbit',this)" style="--ac:var(--rabbit)">
+          <div class="pick-check" style="background:var(--rabbit)">✓</div>
+          <div class="pick-emoji">🐰</div>
+          <div class="pick-name" style="color:var(--rabbit)">Rabbit</div>
+          <div class="pick-trait-badge" style="background:rgba(244,114,182,.12);color:var(--rabbit)">Fast / Slippery</div>
+          <div class="pick-stats">
+            <div class="stat-row"><span class="stat-label">Speed</span><div class="stat-bar"><div class="stat-fill" style="width:90%;background:var(--rabbit)"></div></div></div>
+            <div class="stat-row"><span class="stat-label">Grip</span><div class="stat-bar"><div class="stat-fill" style="width:35%;background:var(--rabbit)"></div></div></div>
+            <div class="stat-row"><span class="stat-label">Stability</span><div class="stat-bar"><div class="stat-fill" style="width:55%;background:var(--rabbit)"></div></div></div>
+          </div>
+        </div>
+        <div class="pick-card" data-k="turtle" onclick="selectAnimal('turtle',this)">
+          <div class="pick-check" style="background:var(--turtle)">✓</div>
+          <div class="pick-emoji">🐢</div>
+          <div class="pick-name" style="color:var(--turtle)">Turtle</div>
+          <div class="pick-trait-badge" style="background:rgba(52,211,153,.12);color:var(--turtle)">Slow / Steady</div>
+          <div class="pick-stats">
+            <div class="stat-row"><span class="stat-label">Speed</span><div class="stat-bar"><div class="stat-fill" style="width:45%;background:var(--turtle)"></div></div></div>
+            <div class="stat-row"><span class="stat-label">Grip</span><div class="stat-bar"><div class="stat-fill" style="width:95%;background:var(--turtle)"></div></div></div>
+            <div class="stat-row"><span class="stat-label">Stability</span><div class="stat-bar"><div class="stat-fill" style="width:90%;background:var(--turtle)"></div></div></div>
+          </div>
+        </div>
+        <div class="pick-card" data-k="hedgehog" onclick="selectAnimal('hedgehog',this)">
+          <div class="pick-check" style="background:var(--hedgehog)">✓</div>
+          <div class="pick-emoji">🦔</div>
+          <div class="pick-name" style="color:var(--hedgehog)">Hedgehog</div>
+          <div class="pick-trait-badge" style="background:rgba(251,146,60,.12);color:var(--hedgehog)">Road Roller</div>
+          <div class="pick-stats">
+            <div class="stat-row"><span class="stat-label">Speed</span><div class="stat-bar"><div class="stat-fill" style="width:65%;background:var(--hedgehog)"></div></div></div>
+            <div class="stat-row"><span class="stat-label">Grip</span><div class="stat-bar"><div class="stat-fill" style="width:75%;background:var(--hedgehog)"></div></div></div>
+            <div class="stat-row"><span class="stat-label">Stability</span><div class="stat-bar"><div class="stat-fill" style="width:80%;background:var(--hedgehog)"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pick-nav">
+        <button class="btn-primary pick-proceed" id="pickProceed" onclick="confirmPick()" disabled style="opacity:.4;cursor:not-allowed">
+          Confirm Choice →
+        </button>
+        <button class="btn-ghost" onclick="goTo('s-how')" style="font-size:.75rem">← Back</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ S4: RACE SETUP ══════════════ -->
+<div id="s-setup" class="screen grid-bg">
+  <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem">
+    <div class="setup-wrap">
+      <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:.4rem">
+        <div class="section-tag">Race Configuration</div>
+        <div class="setup-title">Set Up Your Race</div>
+      </div>
+
+      <div class="setup-card">
+        <h3>Game Mode</h3>
+        <div class="mode-row">
+          <button class="mode-btn active" data-m="solo" onclick="setMode('solo')">🤖 Solo vs AI</button>
+          <button class="mode-btn" data-m="vs" onclick="setMode('vs')">👥 2 Players</button>
+        </div>
+        <div class="field-row">
+          <label>Player 1</label>
+          <input id="p1n" type="text" value="Player 1" maxlength="14">
+        </div>
+        <div class="field-row" style="margin-bottom:.35rem">
+          <label style="font-size:.7rem;color:var(--txt2)">Animal</label>
+          <div class="chosen-animal" id="p1chosen">🐰 Rabbit</div>
+        </div>
+        <div class="field-row" id="p2row" style="display:none">
+          <label>Player 2</label>
+          <input id="p2n" type="text" value="Player 2" maxlength="14">
+        </div>
+        <div class="field-row" id="p2anrow" style="display:none;margin-bottom:.35rem">
+          <label style="font-size:.7rem;color:var(--txt2)">Animal</label>
+          <div class="chosen-animal" id="p2chosen">🐢 Turtle</div>
+        </div>
+      </div>
+
+      <div class="setup-card">
+        <h3>AI Difficulty</h3>
+        <div class="diff-row">
+          <button class="diff-btn" data-d="easy" onclick="setDiff('easy')">🟢 Easy</button>
+          <button class="diff-btn active" data-d="medium" onclick="setDiff('medium')">🟡 Medium</button>
+          <button class="diff-btn" data-d="hard" onclick="setDiff('hard')">🔴 Hard</button>
+        </div>
+        <div style="font-size:.68rem;color:var(--txt2);margin-top:.5rem;text-align:center" id="diffDesc">
+          Medium — AI answers 65% of challenges correctly
+        </div>
+      </div>
+
+      <div class="setup-nav">
+        <button class="btn-ghost" onclick="goPickSetup()" style="flex:none">← Animals</button>
+        <button class="btn-primary" onclick="startGame()" style="flex:1">🏁 Start Race!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ S5: GAME ══════════════ -->
+<div id="s-game" class="screen">
+  <div class="topbar">
+    <div class="tb-logo">FRICTION FRENZY</div>
+    <div class="turn-pill" id="turnPill">Player 1</div>
+    <div class="tb-right">
+      <button class="tb-sound" id="soundToggle" onclick="toggleSound()">🔊</button>
+      <button class="tb-sound" onclick="openOv('o-settings')" title="Settings">⚙️</button>
+      <button class="tb-quit" onclick="openOv('o-quit')">✕ Quit</button>
+    </div>
+  </div>
+  <div class="turn-timer"><div class="timer-bar" id="timerBar" style="background:var(--ng)"></div></div>
+  <div class="pstrip" id="pstrip"></div>
+  <div class="bstrip" id="bstrip" style="display:none"></div>
+  <div class="track-vp" id="tvp">
+    <div class="race-scroll"><div class="race-track" id="rtrack"></div></div>
+    <div class="minimap" id="mmap"></div>
+  </div>
+  <div class="surf-strip">
+    <div class="surf-tag"><div class="sdot" style="background:#334155"></div>Road μ=0.25</div>
+    <div class="surf-tag"><div class="sdot" style="background:#0ea5e9"></div>Ice μ=0.05 ⚠️</div>
+    <div class="surf-tag"><div class="sdot" style="background:#16a34a"></div>Grass μ=0.45</div>
+    <div class="surf-tag"><div class="sdot" style="background:#d97706"></div>Sand μ=0.85 ⚠️</div>
+    <div class="surf-tag">⚡+1</div><div class="surf-tag">🍌−2</div>
+    <div class="surf-tag">❓+1</div><div class="surf-tag">🐾Skip</div>
+  </div>
+  <div class="ctrl">
+    <div class="spin-wrap">
+      <canvas id="spinC" width="148" height="148"></canvas>
+      <div class="spin-ndl"></div><div class="spin-ctr"></div>
+    </div>
+    <div class="spin-info">
+      <div class="spin-txt" id="spinTxt">Tap SPIN to race!</div>
+      <button class="spin-btn" id="spinBtn" onclick="doSpin()">⚡ SPIN</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ S6: WIN / CERTIFICATE ══════════════ -->
+<div id="s-win" class="screen">
+  <div class="confetti-l" id="confL"></div>
+  <div class="cert" id="certEl">
+    <div class="cert-header">🏆 DECIPHER ACADEMY — FRICTION FRENZY</div>
+    <div class="cert-trophy">🏆</div>
+    <div class="cert-hl">Champion Racer!</div>
+    <div class="cert-name" id="wName"></div>
+    <div class="cert-date" id="wDate"></div>
+    <div class="cert-divider"></div>
+    <div class="cert-stats" id="wStats"></div>
+    <div class="cert-grade" id="wGrade"></div>
+    <div class="cert-divider"></div>
+    <div style="font-size:.65rem;color:var(--txt2);margin-bottom:.3rem;letter-spacing:1px;text-transform:uppercase;font-weight:600">Badges Earned</div>
+    <div class="cert-badges" id="wBadges"></div>
+    <div class="cert-btns">
+      <button class="cert-btn again" onclick="resetForNewRace();goTo('s-pick')">🔄 Race Again</button>
+      <button class="cert-btn lb" onclick="goTo('s-lb')">🏅 Leaderboard</button>
+      <button class="cert-btn menu" onclick="resetForNewRace();goTo('s-front')">🏠 Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ S7: LEADERBOARD ══════════════ -->
+<div id="s-lb" class="screen grid-bg">
+  <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem">
+    <div class="lb-wrap">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:.4rem">
+        <div class="section-tag">Hall of Fame</div>
+        <div class="lb-title">🏅 Leaderboard</div>
+      </div>
+      <div class="lb-list" id="lbList"></div>
+      <div class="lb-nav">
+        <button class="lb-clear" onclick="clearLB()">🗑 Clear Board</button>
+        <button class="btn-primary" onclick="goTo('s-front')">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHALLENGE OVERLAY -->
+<div class="ov" id="o-ch">
+  <div class="modal">
+    <div class="m-icon">❓</div>
+    <div class="m-title">Challenge Card</div>
+    <div class="c-card">
+      <div class="c-timer"><div class="c-timer-bar" id="chTimerBar" style="background:var(--ng);width:100%"></div></div>
+      <div class="c-q" id="cQ"></div>
+      <div class="hint-row"><button class="hint-toggle" onclick="toggleHint()">💡 Hint</button></div>
+      <div class="hint-box" id="hintB"></div>
+      <div class="c-grid" id="cAns"></div>
+    </div>
+    <div class="explain-box" id="exB"></div>
+    <button class="m-btn primary" id="cCont" style="display:none" onclick="closeChallenge()">Continue Racing →</button>
+  </div>
+</div>
+
+<!-- EVENT OVERLAY -->
+<div class="ov" id="o-ev">
+  <div class="modal">
+    <div class="m-icon" id="evIc"></div>
+    <div class="m-title" id="evTi"></div>
+    <div class="m-body" id="evBo"></div>
+    <div class="explain-box show" id="evEx" style="margin-bottom:.65rem"></div>
+    <button class="m-btn primary" onclick="closeEvent()">Got it! →</button>
+  </div>
+</div>
+
+<!-- ZONE BANNER OVERLAY -->
+<div class="ov" id="o-zone">
+  <div class="modal" style="max-width:340px;text-align:center">
+    <div class="m-icon" id="zbIc"></div>
+    <div class="m-title" id="zbName"></div>
+    <div class="m-body" id="zbFact"></div>
+    <div id="zbMu" style="display:inline-block;padding:.3rem .9rem;border-radius:20px;font-family:var(--ft);font-size:.78rem;font-weight:700;margin-bottom:.8rem"></div>
+    <button class="m-btn primary" onclick="closeOv('o-zone')">Let's Race! →</button>
+  </div>
+</div>
+
+<!-- SETTINGS OVERLAY -->
+<div class="ov" id="o-settings">
+  <div class="modal">
+    <div class="m-icon">⚙️</div>
+    <div class="m-title">Settings</div>
+    <div style="margin-bottom:.8rem">
+      <div class="settings-row">
+        <div><div class="sr-label">Sound Effects</div><div class="sr-sub">Tile moves and spin sounds</div></div>
+        <button class="toggle on" id="sfxToggle" onclick="toggleSFX()"></button>
+      </div>
+      <div class="settings-row">
+        <div><div class="sr-label">Background Music</div><div class="sr-sub">Ambient race soundtrack</div></div>
+        <button class="toggle on" id="bgmToggle" onclick="toggleBGM()"></button>
+      </div>
+      <div class="settings-row">
+        <div><div class="sr-label">Challenge Timer</div><div class="sr-sub">15 seconds to answer</div></div>
+        <button class="toggle on" id="timerToggle" onclick="toggleTimer()"></button>
+      </div>
+    </div>
+    <button class="m-btn primary" onclick="closeOv('o-settings')">Save Settings</button>
+  </div>
+</div>
+
+<!-- QUIT OVERLAY -->
+<div class="ov" id="o-quit">
+  <div class="modal">
+    <div class="m-icon">🚪</div>
+    <div class="m-title">Quit Race?</div>
+    <div class="m-body">Your current race progress will be lost.</div>
+    <div class="m-btn-row">
+      <button class="m-btn danger" onclick="closeOv('o-quit');stopBGM();clearTurnTimer();goTo('s-front')">Leave</button>
+      <button class="m-btn primary" onclick="closeOv('o-quit')">Keep Racing</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   CONSTANTS / DATA
+═══════════════════════════════════════════════ */
+const ANIMALS={
+  rabbit:{emoji:'🐰',name:'Rabbit',col:'#f472b6',
+    trait:'Slips on Ice (low μ = poor grip)',
+    stats:{speed:90,grip:35,stability:55}},
+  turtle:{emoji:'🐢',name:'Turtle',col:'#34d399',
+    trait:'Immune to Lose-Turn events',
+    stats:{speed:45,grip:95,stability:90}},
+  hedgehog:{emoji:'🦔',name:'Hedgehog',col:'#fb923c',
+    trait:'+1 bonus move on Road tiles',
+    stats:{speed:65,grip:75,stability:80}},
+};
+const SURFS={
+  road:{name:'Road',emoji:'🛣️',mu:0.25,col:'#334155',cls:'road-zone',
+    fact:'Tarmac road has a friction coefficient of μ=0.25. Smooth but not slippery — ideal for racing!',
+    terrainFn:'addRoadTerrain'},
+  ice:{name:'Ice',emoji:'🧊',mu:0.05,col:'#0ea5e9',cls:'ice-zone',
+    fact:'Ice has μ=0.05! A thin meltwater film lubricates the surface, making it extremely slippery and hard to control.',
+    terrainFn:'addIceTerrain'},
+  grass:{name:'Grass',emoji:'🌿',mu:0.45,col:'#16a34a',cls:'grass-zone',
+    fact:'Grass has μ=0.45. Flexible blades create medium friction — better grip than road, worse than sand.',
+    terrainFn:'addGrassTerrain'},
+  sand:{name:'Sand',emoji:'🏖️',mu:0.85,col:'#d97706',cls:'sand-zone',
+    fact:'Sand has μ=0.85 — the highest in our race! Loose grains shift under your feet, making every step a struggle.',
+    terrainFn:'addSandTerrain'},
+};
+const TILES=(()=>{
+  const r=[null,'boost',null,'challenge',null,'lose','boost',null];
+  const i=[null,'slip','challenge',null,'slip',null,'lose',null];
+  const g=[null,'boost','challenge',null,null,'slip',null,'challenge'];
+  const s=['lose',null,'slip','challenge',null,'boost',null,null];
+  const t=[{s:'start',e:null}];
+  for(let x=0;x<7;x++) t.push({s:'road',e:r[x]});
+  for(let x=0;x<8;x++) t.push({s:'ice',e:i[x]});
+  for(let x=0;x<8;x++) t.push({s:'grass',e:g[x]});
+  for(let x=0;x<7;x++) t.push({s:'sand',e:s[x]});
+  t.push({s:'finish',e:null});
+  return t;
+})();
+const SEGS=[
+  {lbl:'Move 1',v:{t:'move',n:1},c:'#818cf8'},
+  {lbl:'Move 2',v:{t:'move',n:2},c:'#34d399'},
+  {lbl:'Move 3',v:{t:'move',n:3},c:'#f87171'},
+  {lbl:'Speed×2',v:{t:'move',n:4},c:'#ffd700'},
+  {lbl:'Slip −2',v:{t:'move',n:-2},c:'#f472b6'},
+  {lbl:'Lose Turn',v:{t:'lose'},c:'#94a3b8'},
+];
+const CHS=[
+  {q:'Which surface has the LOWEST friction coefficient?',opts:['Ice','Sand','Carpet','Grass'],ans:0,
+   hint:'Think about sliding on a frozen lake…',ex:'Ice has μ≈0.05. A thin meltwater layer on its surface acts as a lubricant, making it extremely slippery.'},
+  {q:'Friction always acts in which direction relative to an object\'s motion?',opts:['Same direction','Perpendicular','Opposite direction','Upward'],ans:2,
+   hint:'Friction is a resistive force…',ex:'Friction always opposes motion. It acts opposite to the direction of movement, gradually slowing objects down.'},
+  {q:'Which surface slows you down the MOST?',opts:['Road','Ice','Grass','Sand'],ans:3,
+   hint:'Imagine dragging a box across a beach…',ex:'Sand has μ≈0.85. Loose, irregular grains shift under pressure, creating enormous resistance to motion.'},
+  {q:'What happens to friction when a surface becomes WET?',opts:['Increases','Stays the same','Decreases','Triples'],ans:2,
+   hint:'Why do wet roads cause more accidents?',ex:'Water acts as a lubricant between surfaces, reducing the friction force. This makes wet surfaces slippery and dangerous.'},
+  {q:'TRUE or FALSE: A heavier object on the same surface experiences MORE friction.',opts:['True','False'],ans:0,
+   hint:'Recall: F_friction = μ × Normal Force. What affects normal force?',ex:'True! Friction Force = μ × Normal Force. A heavier object pushes down harder, increasing normal force and therefore friction.'},
+  {q:'Which has MORE friction: polished marble floor or carpet?',opts:['Marble floor','Carpet','They are equal','Depends on colour'],ans:1,
+   hint:'Which surface feels rougher underfoot?',ex:'Carpet fibres create many tiny contact points, generating far more friction than a smooth polished marble surface.'},
+  {q:'To slide the farthest distance, which surface should you choose?',opts:['Sand','Grass','Carpet','Ice'],ans:3,
+   hint:'You need the surface with the least resistance…',ex:'Ice (μ≈0.05) offers almost no resistance, so objects travel much farther compared to high-friction surfaces like sand.'},
+  {q:'Friction converts kinetic energy into which form of energy?',opts:['Light energy','Chemical energy','Sound energy','Heat energy'],ans:3,
+   hint:'Rub your hands together quickly — what happens?',ex:'Friction converts kinetic (movement) energy into thermal (heat) energy. Rubbing your hands together warms them via friction.'},
+  {q:'TRUE or FALSE: Friction between tyres and road allows a car to brake.',opts:['True','False'],ans:0,
+   hint:'Without tyre-road friction, what would happen when you hit the brakes?',ex:'True! Braking entirely relies on friction between rubber tyres and road. On icy roads this friction drops, causing dangerous skidding.'},
+  {q:'Which of these is NOT a rough surface?',opts:['Sandpaper','Brick','Ice','Carpet'],ans:2,
+   hint:'Which surface is famous for being slippery?',ex:'Ice is crystalline and smooth. Its thin meltwater layer makes it far less rough than sandpaper, brick, or carpet.'},
+  {q:'What is the formula for friction force?',opts:['F = ma','F = μ × Normal Force','F = mv²','F = mgh'],ans:1,
+   hint:'It involves the friction coefficient μ and how hard the surface pushes back…',ex:'Friction Force = μ × Normal Force. μ is the coefficient of friction and Normal Force is the perpendicular force between surfaces.'},
+  {q:'Which animal in this game is BEST suited to icy surfaces?',opts:['Rabbit','Turtle','Hedgehog','All the same'],ans:1,
+   hint:'Which animal is immune to slipping events?',ex:'The Turtle is the safest on ice — its steady, low-centre-of-gravity body maintains control even when friction is very low.'},
+  {q:'Why does sand have such HIGH friction (μ=0.85)?',opts:['It is wet','Loose grains shift and interlock','It is very cold','It is magnetic'],ans:1,
+   hint:'Think about what happens underfoot when you walk on a beach…',ex:'Sand grains are loose and irregular. When pressed, they shift and interlock with each other and your foot, creating enormous resistance.'},
+  {q:'What does the Greek letter μ (mu) represent in physics?',opts:['Mass','Coefficient of friction','Velocity','Force'],ans:1,
+   hint:'You have seen μ values on every surface zone in this game…',ex:'μ (mu) is the coefficient of friction — a dimensionless number that describes how much friction exists between two surfaces.'},
+  {q:'If friction is removed completely, what happens to a moving object?',opts:['It stops immediately','It slows down gradually','It keeps moving forever','It speeds up'],ans:2,
+   hint:'Think about Newton\'s First Law of Motion…',ex:"Newton's First Law: without friction or other forces, a moving object continues at constant velocity forever. Friction is what normally slows things down."},
+  {q:'A car skids on ice. What does this tell you about the friction?',opts:['Friction increased','Friction disappeared completely','Friction is very low','Friction reversed direction'],ans:2,
+   hint:'Ice has μ=0.05 — what does that mean for grip?',ex:'Ice has μ≈0.05, meaning almost no friction. This is insufficient to provide the grip needed for steering or braking, causing the skid.'},
+  {q:'Rough surfaces have ______ friction than smooth surfaces.',opts:['Less','The same','More','Zero'],ans:2,
+   hint:'Think about sandpaper vs. glass…',ex:'Rough surfaces have more contact points and interlocking edges, which increases the friction force compared to smooth surfaces.'},
+  {q:'Which law explains why friction slows objects down?',opts:["Newton's 1st Law","Newton's 2nd Law","Newton's 3rd Law",'Gravity Law'],ans:1,
+   hint:'F = ma — if friction applies a force, what happens to acceleration?',ex:"Newton's 2nd Law (F=ma): friction applies a force opposite to motion. This causes negative acceleration (deceleration), slowing the object."},
+  {q:'What makes road tyres have grooves (tread patterns)?',opts:['Decoration only','To reduce weight','To channel water and maintain friction','To increase speed'],ans:2,
+   hint:'What happens to friction on a wet road with smooth tyres?',ex:'Tyre treads channel water away from the contact area, maintaining friction between rubber and road. Without treads, water reduces friction dangerously.'},
+  {q:'TRUE or FALSE: Friction is always harmful and we should try to eliminate it.',opts:['True','False'],ans:1,
+   hint:'Think about walking, braking, writing, holding objects…',ex:'False! Friction is essential for walking (stops slipping), braking (stops cars), writing (pen grips paper), and countless everyday activities.'},
+];
+const BADGES=[
+  {id:'b1',emoji:'🌟',lbl:'First Answer',fn:p=>p.correct>=1},
+  {id:'b2',emoji:'🧠',lbl:'Brainiac',fn:p=>p.correct>=5},
+  {id:'b3',emoji:'🎯',lbl:'Sharpshooter',fn:p=>p.correct>=3&&p.wrong===0},
+  {id:'b4',emoji:'❄️',lbl:'Ice Survivor',fn:p=>p.iceSlips>=1},
+  {id:'b5',emoji:'🏅',lbl:'Challenger',fn:p=>p.challenges>=5},
+  {id:'b6',emoji:'⚡',lbl:'Speed Demon',fn:p=>p.boosts>=3},
+];
+const DIFF_CONFIG={
+  easy:{acc:.40,label:'Easy — AI answers 40% of challenges correctly'},
+  medium:{acc:.65,label:'Medium — AI answers 65% of challenges correctly'},
+  hard:{acc:.90,label:'Hard — AI answers 90% of challenges correctly'},
+};
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let gMode='solo',players=[],cur=0,spinning=false,spinA=0;
+let chCB=null,evCB=null,usedCh=[],earnedB=[];
+let sfxOn=true,bgmOn=true,timerOn=true;
+let chTimerInterval=null;
+let pickedAnimals={p1:null,p2:null};
+let pickStep=1; // 1=p1 picking, 2=p2 picking
+let aiDiff='medium';
+let prevZone=null;
+
+/* ═══════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════ */
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ═══════════════════════════════════════════════
+   ANIMAL SELECT
+═══════════════════════════════════════════════ */
+function selectAnimal(key,card){
+  document.querySelectorAll('.pick-card').forEach(c=>{
+    c.classList.remove('selected');
+    c.style.borderColor='var(--border)';
+    c.style.boxShadow='';
+  });
+  card.classList.add('selected');
+  const A=ANIMALS[key];
+  card.style.borderColor=A.col;
+  card.style.boxShadow=`0 0 24px ${A.col}44`;
+  card._key=key;
+  const btn=document.getElementById('pickProceed');
+  btn.disabled=false;btn.style.opacity='1';btn.style.cursor='pointer';
+  btn._selectedKey=key;
+}
+
+function confirmPick(){
+  const key=document.getElementById('pickProceed')._selectedKey;
+  if(!key) return;
+  if(pickStep===1){
+    pickedAnimals.p1=key;
+    if(gMode==='vs'){
+      pickStep=2;
+      document.getElementById('pickSubtitle').textContent='Player 2 — select your racer';
+      // Disable p1 choice
+      document.querySelectorAll('.pick-card').forEach(c=>{
+        c.classList.remove('selected');
+        c.style.borderColor='var(--border)';c.style.boxShadow='';
+        if(c.dataset.k===key){c.style.opacity='.4';c.style.pointerEvents='none';}
+      });
+      const btn=document.getElementById('pickProceed');
+      btn.disabled=true;btn.style.opacity='.4';btn.style.cursor='not-allowed';
+      btn._selectedKey=null;
+      return;
+    }
+    // Solo — auto pick AI animal
+    const aiKey=Object.keys(ANIMALS).find(k=>k!==key)||'turtle';
+    pickedAnimals.p2=aiKey;
+  } else {
+    // Prevent P2 picking same animal as P1
+    if(key===pickedAnimals.p1){
+      flash('Already taken by Player 1! Pick another.','#ff4d6d');
+      return;
+    }
+    pickedAnimals.p2=key;
+    pickStep=1;
+  }
+  setupPickedAnimals();
+  goTo('s-setup');
+}
+
+function setupPickedAnimals(){
+  const A1=ANIMALS[pickedAnimals.p1];
+  const A2=ANIMALS[pickedAnimals.p2]||ANIMALS[Object.keys(ANIMALS).find(k=>k!==pickedAnimals.p1)];
+  document.getElementById('p1chosen').textContent=`${A1.emoji} ${A1.name}`;
+  document.getElementById('p2chosen').textContent=`${A2.emoji} ${A2.name}`;
+}
+
+function goPickSetup(){
+  pickStep=1;
+  pickedAnimals={p1:null,p2:null};
+  document.querySelectorAll('.pick-card').forEach(c=>{
+    c.classList.remove('selected');
+    c.style.borderColor='var(--border)';c.style.boxShadow='';
+    c.style.opacity='1';c.style.pointerEvents='auto';
+  });
+  const btn=document.getElementById('pickProceed');
+  btn.disabled=true;btn.style.opacity='.4';btn.style.cursor='not-allowed';
+  document.getElementById('pickSubtitle').textContent='Player 1 — select your racer below';
+  goTo('s-pick');
+}
+
+/* ═══════════════════════════════════════════════
+   SETUP SCREEN
+═══════════════════════════════════════════════ */
+function setMode(m){
+  gMode=m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.m===m));
+  document.getElementById('p2row').style.display=m==='vs'?'flex':'none';
+  document.getElementById('p2anrow').style.display=m==='vs'?'flex':'none';
+}
+function setDiff(d){
+  aiDiff=d;
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.toggle('active',b.dataset.d===d));
+  document.getElementById('diffDesc').textContent=DIFF_CONFIG[d].label;
+}
+
+/* ═══════════════════════════════════════════════
+   START GAME
+═══════════════════════════════════════════════ */
+function mkP(n,ak,isAI){
+  return{name:n,ak,pos:0,skip:0,isAI,correct:0,wrong:0,challenges:0,iceSlips:0,turns:0,boosts:0};
+}
+function startGame(){
+  if(!pickedAnimals.p1){pickedAnimals.p1='rabbit';pickedAnimals.p2='turtle';}
+  const n1=document.getElementById('p1n').value.trim()||'Player 1';
+  const n2=document.getElementById('p2n').value.trim()||'Player 2';
+  const a2=pickedAnimals.p2||(Object.keys(ANIMALS).find(k=>k!==pickedAnimals.p1)||'turtle');
+  players=[mkP(n1,pickedAnimals.p1,false)];
+  if(gMode==='vs') players.push(mkP(n2,a2,false));
+  else players.push(mkP('AI',a2,true));
+  cur=0;spinning=false;spinA=0;usedCh=[];earnedB=[];chCB=null;evCB=null;prevZone=null;
+  goTo('s-game');
+  buildTrack();buildPstrip();drawSpinner(0);setTurnUI();
+  setSpin(`${players[0].name} — Spin to race!`);
+  document.getElementById('spinBtn').disabled=false;
+  const bs=document.getElementById('bstrip');bs.style.display='none';bs.innerHTML='';
+  startBGM();
+  if(players[cur].isAI) setTimeout(aiTurn,900);
+}
+
+/* ═══════════════════════════════════════════════
+   BUILD TRACK
+═══════════════════════════════════════════════ */
+function buildTrack(){
+  const track=document.getElementById('rtrack');track.innerHTML='';
+  const zones=[
+    {s:'road',tiles:TILES.slice(0,8)},
+    {s:'ice',tiles:TILES.slice(8,16)},
+    {s:'grass',tiles:TILES.slice(16,24)},
+    {s:'sand',tiles:TILES.slice(24,32)},
+  ];
+  const tw=Math.min(56,Math.max(38,window.innerWidth*.072));
+  const zw=tw*8+4*7+18;
+  zones.forEach((z,zi)=>{
+    const S=SURFS[z.s];
+    const div=document.createElement('div');
+    div.className=`zone ${S.cls}`;div.style.cssText=`width:${zw}px;height:100%;position:relative`;
+    // Animated terrain
+    const terr=document.createElement('div');terr.className='zone-terrain';
+    div.appendChild(terr);
+    window[S.terrainFn] && window[S.terrainFn](terr);
+    // Label + mu
+    const lbl=document.createElement('div');lbl.className='zone-lbl';
+    lbl.style.color=S.col;lbl.textContent=S.name.toUpperCase();div.appendChild(lbl);
+    const mu=document.createElement('div');mu.className='zone-mu';
+    mu.style.color=S.col;mu.textContent=`μ=${S.mu}`;div.appendChild(mu);
+    // Tiles
+    const row=document.createElement('div');row.className='zone-tiles';
+    z.tiles.forEach((td,ti)=>{
+      const gi=zi*8+ti;
+      const tile=document.createElement('div');
+      tile.id=`t${gi}`;tile.className=`tile ${td.s}`;
+      tile.style.width=tw+'px';tile.style.height=tw+'px';
+      const num=document.createElement('div');num.className='tile-num';num.textContent=gi;tile.appendChild(num);
+      const ico=document.createElement('span');
+      ico.textContent=td.s==='start'?'🏁':td.s==='finish'?'🏆':S.emoji;tile.appendChild(ico);
+      if(td.e){const ev=document.createElement('div');ev.className='tile-ev';
+        ev.textContent=td.e==='slip'?'🍌':td.e==='boost'?'⚡':td.e==='challenge'?'❓':'🐾';
+        tile.appendChild(ev);}
+      row.appendChild(tile);
+    });
+    div.appendChild(row);track.appendChild(div);
+  });
+  buildMmap();renderToks();panTo();
+}
+
+/* ANIMATED TERRAIN */
+function addRoadTerrain(el){
+  for(let i=0;i<3;i++){
+    const c=document.createElement('div');c.className='cloud';
+    c.style.cssText=`top:${10+i*15}%;animation-delay:${i*2.5}s;animation-duration:${7+i}s;opacity:.06`;
+    el.appendChild(c);
+  }
+}
+function addIceTerrain(el){
+  for(let i=0;i<6;i++){
+    const s=document.createElement('div');s.className='snow-flake';
+    s.textContent='❄';
+    s.style.cssText=`left:${Math.random()*90}%;animation-duration:${3+Math.random()*3}s;animation-delay:${Math.random()*3}s;font-size:${.5+Math.random()*.5}rem`;
+    el.appendChild(s);
+  }
+}
+function addGrassTerrain(el){
+  for(let i=0;i<10;i++){
+    const g=document.createElement('div');g.className='grass-blade';
+    g.style.cssText=`left:${i*10+Math.random()*5}%;height:${15+Math.random()*12}px;animation-delay:${Math.random()*2}s`;
+    el.appendChild(g);
+  }
+}
+function addSandTerrain(el){
+  for(let i=0;i<8;i++){
+    const p=document.createElement('div');p.className='sand-particle';
+    p.style.cssText=`left:${Math.random()*90}%;bottom:${60+Math.random()*40}px;animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*2}s`;
+    el.appendChild(p);
+  }
+}
+
+/* MINIMAP */
+function buildMmap(){
+  const mm=document.getElementById('mmap');mm.innerHTML='';
+  const cols={road:'#334155',ice:'#0ea5e9',grass:'#16a34a',sand:'#d97706',start:'#2563eb',finish:'#b45309'};
+  TILES.forEach((_,i)=>{
+    const d=document.createElement('div');d.className='mm';d.id=`mm${i}`;
+    d.style.background=cols[TILES[i].s]||'#334155';mm.appendChild(d);
+  });
+}
+function updMmap(){
+  TILES.forEach((_,i)=>{
+    const el=document.getElementById(`mm${i}`);if(!el)return;
+    el.classList.toggle('cur',players.some(p=>p.pos===i));
+  });
+}
+
+/* TOKENS + PARTICLES */
+function renderToks(){
+  document.querySelectorAll('.token').forEach(e=>e.remove());
+  const g={};players.forEach(p=>{if(!g[p.pos])g[p.pos]=[];g[p.pos].push(p);});
+  Object.entries(g).forEach(([pos,arr])=>{
+    const tile=document.getElementById(`t${pos}`);if(!tile)return;
+    const wrap=document.createElement('div');wrap.className='token';
+    arr.forEach(p=>{
+      const chip=document.createElement('div');chip.className='tok-chip';
+      const sz=Math.min(26,Math.max(17,window.innerWidth*.032));
+      chip.style.cssText=`width:${sz}px;height:${sz}px;background:${ANIMALS[p.ak].col};font-size:${sz*.6}px`;
+      chip.textContent=ANIMALS[p.ak].emoji;wrap.appendChild(chip);
+    });
+    tile.appendChild(wrap);
+  });
+  updMmap();
+}
+function spawnParticles(tileEl,col){
+  for(let i=0;i<8;i++){
+    const p=document.createElement('div');p.className='particle';
+    const angle=Math.random()*360;
+    const dist=20+Math.random()*25;
+    const dx=Math.cos(angle*Math.PI/180)*dist,dy=Math.sin(angle*Math.PI/180)*dist;
+    p.style.cssText=`background:${col};left:${40+Math.random()*20}%;top:${40+Math.random()*20}%;
+      --pv:translate(${dx}px,${dy}px);animation-delay:${Math.random()*.15}s`;
+    tileEl.appendChild(p);
+    setTimeout(()=>p.remove(),800);
+  }
+}
+
+/* PAN */
+function panTo(){
+  const p=players[cur];
+  const tile=document.getElementById(`t${p.pos}`);if(!tile)return;
+  const track=document.getElementById('rtrack'),vp=document.getElementById('tvp');
+  const tl=tile.getBoundingClientRect().left-track.getBoundingClientRect().left;
+  const vpW=vp.offsetWidth,tw=tile.offsetWidth;
+  const ideal=tl-vpW/2+tw/2,max=track.scrollWidth-vpW;
+  track.style.transform=`translateX(${-Math.max(0,Math.min(ideal,max))}px)`;
+}
+
+/* PLAYER STRIP */
+function buildPstrip(){
+  const s=document.getElementById('pstrip');s.innerHTML='';
+  players.forEach((p,i)=>{
+    const A=ANIMALS[p.ak];
+    const c=document.createElement('div');c.className='pc'+(i===cur?' active':'');
+    c.id=`pc${i}`;c.style.borderColor=i===cur?A.col:'var(--border)';
+    c.innerHTML=`<div class="pav" style="background:${A.col}">${A.emoji}</div>
+      <div><div class="pn">${p.name}${p.isAI?' 🤖':''}</div>
+      <div class="pp" id="pp${i}">Tile ${p.pos}/31</div></div>
+      <div class="pscore" style="color:${A.col}" id="ps${i}">✓${p.correct}</div>`;
+    s.appendChild(c);
+  });
+}
+function refreshP(){
+  players.forEach((p,i)=>{
+    const c=document.getElementById(`pc${i}`);if(!c)return;
+    const A=ANIMALS[p.ak];
+    c.className='pc'+(i===cur?' active':'');
+    c.style.borderColor=i===cur?A.col:'var(--border)';
+    const pp=document.getElementById(`pp${i}`);if(pp)pp.textContent=`Tile ${p.pos}/31`;
+    const ps=document.getElementById(`ps${i}`);if(ps)ps.textContent=`✓${p.correct}`;
+  });
+}
+
+/* TURN UI */
+function setTurnUI(){
+  const p=players[cur],A=ANIMALS[p.ak];
+  const pill=document.getElementById('turnPill');
+  pill.textContent=`${A.emoji} ${p.name}'s Turn`;
+  pill.style.background=A.col;pill.style.color='#0a0e1a';
+}
+function setSpin(t){document.getElementById('spinTxt').textContent=t;}
+
+/* ═══════════════════════════════════════════════
+   TURN TIMER
+═══════════════════════════════════════════════ */
+let timerActive=false;
+function startTurnTimer(duration,onExpire){
+  clearTurnTimer();
+  if(!timerOn) return;
+  const bar=document.getElementById('timerBar');
+  const start=performance.now();
+  timerActive=true;
+  function tick(now){
+    if(!timerActive)return;
+    const elapsed=now-start,pct=Math.max(0,1-elapsed/duration);
+    bar.style.width=(pct*100)+'%';
+    const hue=pct*120; // green→red
+    bar.style.background=`hsl(${hue},100%,55%)`;
+    if(pct>0) requestAnimationFrame(tick);
+    else{timerActive=false;bar.style.width='100%';bar.style.background='var(--ng)';onExpire&&onExpire();}
+  }
+  requestAnimationFrame(tick);
+}
+function clearTurnTimer(){
+  timerActive=false;
+  if(chTimerInterval){clearInterval(chTimerInterval);chTimerInterval=null;}
+  const bar=document.getElementById('timerBar');
+  if(bar){bar.style.width='100%';bar.style.background='var(--ng)';}
+}
+
+/* ═══════════════════════════════════════════════
+   SPINNER
+═══════════════════════════════════════════════ */
+function drawSpinner(a){
+  const cv=document.getElementById('spinC');
+  const ctx=cv.getContext('2d');
+  const W=cv.width,H=cv.height,cx=W/2,cy=H/2,r=W/2-3;
+  ctx.clearRect(0,0,W,H);
+  const n=SEGS.length,sa=Math.PI*2/n;
+  SEGS.forEach((s,i)=>{
+    const a0=a*Math.PI/180+i*sa-Math.PI/2,a1=a0+sa;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a0,a1);ctx.closePath();
+    ctx.fillStyle=s.c;ctx.fill();
+    ctx.strokeStyle='rgba(10,14,26,.55)';ctx.lineWidth=1.5;ctx.stroke();
+    const ma=a0+sa/2,lx=cx+Math.cos(ma)*r*.62,ly=cy+Math.sin(ma)*r*.62;
+    ctx.save();ctx.translate(lx,ly);ctx.rotate(ma+Math.PI/2);
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#0a0e1a';ctx.font=`bold ${Math.max(7.5,W*.058)}px Inter`;
+    ctx.fillText(s.lbl,0,0);ctx.restore();
+  });
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=3;ctx.stroke();
+}
+function doSpin(){
+  if(spinning)return;
+  spinning=true;document.getElementById('spinBtn').disabled=true;setSpin('Spinning…');
+  clearTurnTimer();
+  const ti=Math.floor(Math.random()*SEGS.length);
+  const sa=360/SEGS.length,base=4+Math.random()*3;
+  const tgt=ti*sa+sa/2,total=base*360+(360-spinA%360)+tgt;
+  const dur=2300+Math.random()*500,t0=performance.now(),s0=spinA;
+  function ease(t){return 1-Math.pow(1-t,4)}
+  function fr(now){
+    const t=Math.min((now-t0)/dur,1);spinA=s0+total*ease(t);drawSpinner(spinA);
+    if(t<1)requestAnimationFrame(fr);
+    else{spinning=false;handleSpin(SEGS[ti]);}
+  }
+  requestAnimationFrame(fr);
+}
+
+/* ═══════════════════════════════════════════════
+   HANDLE SPIN
+═══════════════════════════════════════════════ */
+function handleSpin(seg){
+  const p=players[cur];p.turns++;
+  if(seg.v.t==='lose'){
+    if(p.ak==='turtle'){
+      flash('🐢 Turtle Immune!\n+1 Bonus!',ANIMALS.turtle.col);
+      setSpin('Turtle Immunity — +1!');
+      setTimeout(()=>moveP(p,1),1100);
+    } else {
+      p.skip=1;setSpin(`${p.name} loses a turn!`);
+      showEv('🐾','Lose a Turn!',`${p.name} is stopped by friction!`,
+        'Very high friction creates a resistive force that can completely halt motion. The friction force equals or exceeds the applied force!');
+    }
+    return;
+  }
+  let mv=seg.v.n;
+  const td=TILES[Math.min(p.pos,TILES.length-1)];
+  const S=SURFS[td.s];
+  // Zone entry?
+  checkZoneEntry(p,td.s);
+  // Surface friction penalty
+  if(S&&mv>0&&S.mu>0.6&&Math.random()<S.mu-0.5){mv=Math.max(1,mv-1);flash(`${S.emoji} High friction! −1`,S.col);}
+  // Animal traits
+  if(p.ak==='rabbit'&&td.s==='ice'&&mv>0&&Math.random()<0.4){
+    p.iceSlips++;mv=Math.max(-1,mv-2);flash('🐰 Rabbit slips!',ANIMALS.rabbit.col);
+  }
+  if(p.ak==='hedgehog'&&td.s==='road'&&mv>0){mv++;p.boosts++;flash('🦔 Hedgehog rolls! +1',ANIMALS.hedgehog.col);}
+  setSpin(mv>=0?`${p.name}: ${seg.lbl} → Move ${mv}`:`${p.name}: Slip back ${Math.abs(mv)}!`);
+  setTimeout(()=>moveP(p,mv),mv<0?400:150);
+}
+
+function checkZoneEntry(p,newSurface){
+  const surfKey=newSurface==='start'?'road':newSurface==='finish'?'sand':newSurface;
+  if(SURFS[surfKey]&&surfKey!==prevZone){
+    prevZone=surfKey;
+    // Show zone banner after a short delay
+    setTimeout(()=>showZoneBanner(surfKey),400);
+  }
+}
+function showZoneBanner(key){
+  const S=SURFS[key];if(!S)return;
+  document.getElementById('zbIc').textContent=S.emoji;
+  document.getElementById('zbName').textContent=`Entering ${S.name} Zone`;
+  document.getElementById('zbFact').textContent=S.fact;
+  const muEl=document.getElementById('zbMu');
+  muEl.textContent=`μ = ${S.mu}`;
+  muEl.style.background=`${S.col}22`;muEl.style.color=S.col;muEl.style.border=`1px solid ${S.col}55`;
+  openOv('o-zone');
+}
+
+/* ═══════════════════════════════════════════════
+   MOVE PLAYER
+═══════════════════════════════════════════════ */
+function moveP(p,steps){
+  const np=Math.max(0,Math.min(31,p.pos+steps));
+  const dir=np>p.pos?1:-1;let rem=Math.abs(np-p.pos);
+  function step(){
+    if(rem<=0){onArrive(p);return;}
+    p.pos+=dir;rem--;
+    renderToks();refreshP();
+    const t=document.getElementById(`t${p.pos}`);
+    if(t){
+      t.style.outline=`3px solid ${ANIMALS[p.ak].col}`;
+      setTimeout(()=>{t.style.outline=''},220);
+      spawnParticles(t,ANIMALS[p.ak].col);
+    }
+    playMove();panTo();setTimeout(step,175);
+  }
+  step();
+}
+
+/* ═══════════════════════════════════════════════
+   ON ARRIVE
+═══════════════════════════════════════════════ */
+function onArrive(p){
+  const td=TILES[p.pos];
+  if(td.s==='finish'){triggerWin(p);return;}
+  switch(td.e){
+    case 'boost':
+      p.boosts++;flash('⚡ Speed Boost! +1','#ffd700');
+      setTimeout(()=>moveP(p,1),900);break;
+    case 'slip':
+      flash('🍌 Slip Back 2!','#ff4d6d');
+      const S=SURFS[td.s]||{name:'the surface',desc:''};
+      setTimeout(()=>{
+        showEv('🍌','Slip Back 2!',
+          `${p.name} slides back on ${S.name}!`,
+          S.fact+' Low friction means objects keep sliding — hard to stop!');
+        evCB=()=>moveP(p,-2);
+      },700);break;
+    case 'challenge':
+      p.challenges++;
+      if(p.isAI) openAICh(p);
+      else openCh(p);
+      return;
+    case 'lose':
+      if(p.ak==='turtle'){flash('🐢 Turtle Immune!',ANIMALS.turtle.col);setTimeout(()=>moveP(p,1),900);}
+      else{p.skip=1;showEv('🐾','Lose a Turn!',`${p.name} loses next turn!`,
+        'High friction (μ=0.85 in sand) creates a force strong enough to completely stop motion.');}
+      break;
+    default:
+      // Start spin timer for next player
+      endTurn();
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   CHALLENGE
+═══════════════════════════════════════════════ */
+function openCh(p){
+  if(usedCh.length>=CHS.length)usedCh=[];
+  const avail=CHS.map((_,i)=>i).filter(i=>!usedCh.includes(i));
+  const idx=avail[Math.floor(Math.random()*avail.length)];
+  usedCh.push(idx);const c=CHS[idx];
+  document.getElementById('cQ').textContent=c.q;
+  document.getElementById('hintB').textContent='💡 '+c.hint;
+  document.getElementById('hintB').classList.remove('show');
+  document.getElementById('exB').classList.remove('show');
+  document.getElementById('exB').textContent='';
+  document.getElementById('cCont').style.display='none';
+  const ag=document.getElementById('cAns');ag.innerHTML='';
+  c.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.className='c-ans';b.textContent=o;
+    b.onclick=()=>answerCh(i,c,p,b);ag.appendChild(b);
+  });
+  chCB=null;openOv('o-ch');
+  // Challenge timer
+  if(timerOn){
+    const bar=document.getElementById('chTimerBar');
+    bar.style.width='100%';bar.style.transition='none';
+    bar.style.background='var(--ng)';
+    const dur=15000,t0=performance.now();
+    let running=true;
+    function tick(now){
+      if(!running)return;
+      const pct=Math.max(0,1-(now-t0)/dur);
+      bar.style.width=(pct*100)+'%';
+      bar.style.background=`hsl(${pct*120},100%,55%)`;
+      bar.style.transition='';
+      if(pct>0)requestAnimationFrame(tick);
+      else{running=false;autoWrongAnswer(c,p);}
+    }
+    requestAnimationFrame(tick);
+    chTimerInterval={stop:()=>{running=false;}};
+  }
+}
+function autoWrongAnswer(c,p){
+  const btns=document.querySelectorAll('.c-ans');
+  btns.forEach(b=>b.disabled=true);
+  btns[c.ans].classList.add('correct');
+  p.wrong++;playBad();
+  const eb=document.getElementById('exB');eb.textContent='⏰ Time up! '+c.ex;eb.classList.add('show');
+  document.getElementById('cCont').style.display='block';chCB=null;
+}
+function answerCh(idx,c,p,btn){
+  if(chTimerInterval){chTimerInterval.stop();chTimerInterval=null;}
+  document.querySelectorAll('.c-ans').forEach(b=>b.disabled=true);
+  const ok=idx===c.ans;
+  btn.classList.add(ok?'correct':'wrong');
+  if(!ok)document.querySelectorAll('.c-ans')[c.ans].classList.add('correct');
+  const eb=document.getElementById('exB');eb.textContent='📚 '+c.ex;eb.classList.add('show');
+  document.getElementById('cCont').style.display='block';
+  if(ok){p.correct++;playOk();flash('✅ Correct! +1 Move',ANIMALS[p.ak].col);chCB=()=>moveP(p,1);}
+  else{p.wrong++;playBad();chCB=null;}
+  checkBadges(p);
+}
+function toggleHint(){document.getElementById('hintB').classList.toggle('show');}
+function closeChallenge(){
+  if(chTimerInterval){chTimerInterval.stop();chTimerInterval=null;}
+  closeOv('o-ch');const cb=chCB;chCB=null;
+  if(cb)setTimeout(cb,200);else endTurn();
+}
+
+/* ═══════════════════════════════════════════════
+   AI CHALLENGE — visible card with thinking delay
+═══════════════════════════════════════════════ */
+function openAICh(p){
+  if(usedCh.length>=CHS.length) usedCh=[];
+  const avail=CHS.map((_,i)=>i).filter(i=>!usedCh.includes(i));
+  const idx=avail[Math.floor(Math.random()*avail.length)];
+  usedCh.push(idx);
+  const c=CHS[idx];
+  const A=ANIMALS[p.ak];
+
+  // Show the challenge card exactly as a human would see it
+  document.getElementById('cQ').textContent=c.q;
+  document.getElementById('hintB').textContent='💡 '+c.hint;
+  document.getElementById('hintB').classList.remove('show');
+  document.getElementById('exB').classList.remove('show');
+  document.getElementById('exB').textContent='';
+  document.getElementById('cCont').style.display='none';
+
+  // Render answer buttons but disable them (AI is thinking)
+  const ag=document.getElementById('cAns'); ag.innerHTML='';
+  c.opts.forEach((o)=>{
+    const b=document.createElement('button');
+    b.className='c-ans'; b.textContent=o; b.disabled=true;
+    ag.appendChild(b);
+  });
+
+  // Swap modal title/icon to show it's the AI's turn
+  const modalTitle=document.querySelector('#o-ch .m-title');
+  const modalIcon=document.querySelector('#o-ch .m-icon');
+  modalTitle.textContent=`${A.emoji} ${p.name} is thinking…`;
+  modalIcon.textContent='🤖';
+
+  // Stop the challenge timer — AI uses its own delay
+  const timerBar=document.getElementById('chTimerBar');
+  timerBar.style.width='100%';
+  timerBar.style.background='var(--np)';
+
+  openOv('o-ch');
+
+  // Simulate "thinking" time based on difficulty
+  const thinkMs = aiDiff==='easy' ? 2800 : aiDiff==='medium' ? 2000 : 1200;
+  const acc=DIFF_CONFIG[aiDiff].acc;
+  const isCorrect=Math.random()<acc;
+  const answerIdx=isCorrect ? c.ans : (() => {
+    // Pick a wrong answer
+    const wrongs=c.opts.map((_,i)=>i).filter(i=>i!==c.ans);
+    return wrongs[Math.floor(Math.random()*wrongs.length)];
+  })();
+
+  // Animate timer bar draining during think time
+  const start=performance.now();
+  function drainTick(now){
+    const pct=Math.max(0,1-(now-start)/thinkMs);
+    timerBar.style.width=(pct*100)+'%';
+    if(pct>0) requestAnimationFrame(drainTick);
+  }
+  requestAnimationFrame(drainTick);
+
+  setTimeout(()=>{
+    // Restore modal title
+    modalTitle.textContent='Challenge Card';
+    modalIcon.textContent='❓';
+
+    // Show which button the AI picked
+    const btns=[...ag.querySelectorAll('.c-ans')];
+    btns.forEach(b=>b.disabled=true);
+    btns[answerIdx].classList.add(isCorrect?'correct':'wrong');
+    if(!isCorrect) btns[c.ans].classList.add('correct');
+
+    // Show explanation
+    const eb=document.getElementById('exB');
+    eb.textContent='📚 '+c.ex;
+    eb.classList.add('show');
+    document.getElementById('cCont').style.display='block';
+
+    if(isCorrect){
+      p.correct++;
+      flash(`✅ ${p.name} got it right! +1 Move`,A.col);
+      playOk();
+      chCB=()=>moveP(p,1);
+    } else {
+      p.wrong++;
+      flash(`❌ ${p.name} got it wrong!`,A.col);
+      playBad();
+      chCB=null;
+    }
+    checkBadges(p);
+
+    // Update continue button text for AI
+    const contBtn=document.getElementById('cCont');
+    contBtn.textContent='Continue Race →';
+  }, thinkMs);
+}
+
+/* EVENT MODAL */
+function showEv(ic,ti,bo,ex){
+  document.getElementById('evIc').textContent=ic;
+  document.getElementById('evTi').textContent=ti;
+  document.getElementById('evBo').textContent=bo;
+  const exEl=document.getElementById('evEx');
+  exEl.textContent=ex?'📚 '+ex:'';exEl.style.display=ex?'block':'none';
+  openOv('o-ev');
+}
+function closeEvent(){closeOv('o-ev');const cb=evCB;evCB=null;if(cb)setTimeout(cb,150);else endTurn();}
+
+/* ═══════════════════════════════════════════════
+   END TURN
+═══════════════════════════════════════════════ */
+function endTurn(){
+  refreshP();
+  cur=(cur+1)%players.length;
+  const np=players[cur];
+  if(np.skip>0){
+    np.skip--;flash(`${np.name}\nLoses a turn!`,'#ef4444');
+    setTimeout(()=>{cur=(cur+1)%players.length;setTurnUI();refreshP();afterSwitch();},1400);
+    return;
+  }
+  setTurnUI();refreshP();afterSwitch();
+}
+function afterSwitch(){
+  const p=players[cur];
+  document.getElementById('spinBtn').disabled=false;
+  setSpin(`${p.name} — Spin to race!`);panTo();
+  // Start idle timer (30s to auto-spin if forgot)
+  startTurnTimer(30000,null);
+  if(p.isAI)setTimeout(aiTurn,800);
+}
+
+/* ═══════════════════════════════════════════════
+   AI TURN
+═══════════════════════════════════════════════ */
+function aiTurn(){
+  const p=players[cur];setSpin(`${p.name} spinning… 🤖`);spinning=true;
+  const n=SEGS.length;let ti=Math.floor(Math.random()*n);
+  if(SEGS[ti].lbl==='Lose Turn'&&Math.random()<.5)ti=Math.floor(Math.random()*(n-1));
+  const sa=360/n,base=3+Math.random()*2;
+  const tgt=ti*sa+sa/2,total=base*360+(360-spinA%360)+tgt;
+  const dur=1700,t0=performance.now(),s0=spinA;
+  function ease(t){return 1-Math.pow(1-t,4)}
+  function fr(now){
+    const t=Math.min((now-t0)/dur,1);spinA=s0+total*ease(t);drawSpinner(spinA);
+    if(t<1)requestAnimationFrame(fr);
+    else{spinning=false;handleAISpin(SEGS[ti]);}
+  }
+  requestAnimationFrame(fr);
+}
+function handleAISpin(seg){
+  const p=players[cur];p.turns++;
+  if(seg.v.t==='lose'){
+    if(p.ak==='turtle'){flash('🐢 AI Turtle Immune!',ANIMALS.turtle.col);setTimeout(()=>moveP(p,1),900);}
+    else{p.skip=1;setSpin(`${p.name} loses a turn!`);setTimeout(()=>endTurn(),1200);}
+    return;
+  }
+  let mv=seg.v.n;
+  const td=TILES[Math.min(p.pos,TILES.length-1)];
+  const S=SURFS[td.s];
+  if(S&&mv>0&&S.mu>0.6&&Math.random()<S.mu-0.5){mv=Math.max(1,mv-1);}
+  if(p.ak==='rabbit'&&td.s==='ice'&&mv>0&&Math.random()<0.4){p.iceSlips++;mv=Math.max(-1,mv-2);}
+  if(p.ak==='hedgehog'&&td.s==='road'&&mv>0){mv++;p.boosts++;}
+  setSpin(`${p.name}: Move ${Math.max(0,mv)}`);
+  setTimeout(()=>moveP(p,mv),200);
+}
+
+/* ═══════════════════════════════════════════════
+   WIN + CERTIFICATE
+═══════════════════════════════════════════════ */
+function triggerWin(p){
+  clearTurnTimer();stopBGM();
+  flash(`🏆 ${p.name}\nWINS!`,ANIMALS[p.ak].col);
+  setTimeout(()=>{
+    const A=ANIMALS[p.ak];
+    document.getElementById('wName').textContent=`${A.emoji} ${p.name}`;
+    document.getElementById('wName').style.color=A.col;
+    document.getElementById('wDate').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    const acc=p.correct+p.wrong>0?Math.round(p.correct/(p.correct+p.wrong)*100):0;
+    const grade=acc>=90?'A+ Outstanding':acc>=75?'A Excellent':acc>=60?'B Good':acc>=40?'C Satisfactory':'D Keep Practising';
+    const gradeCol=acc>=75?'#00ff88':acc>=50?'#ffd700':'#ff8c42';
+    document.getElementById('wStats').innerHTML=`
+      <div class="cs"><strong>${p.turns}</strong><span>Turns</span></div>
+      <div class="cs"><strong>${p.correct}</strong><span>Correct</span></div>
+      <div class="cs"><strong>${p.wrong}</strong><span>Wrong</span></div>
+      <div class="cs"><strong>${acc}%</strong><span>Accuracy</span></div>`;
+    const gEl=document.getElementById('wGrade');
+    gEl.textContent=grade;gEl.style.background=`${gradeCol}18`;gEl.style.color=gradeCol;gEl.style.border=`1px solid ${gradeCol}44`;
+    // Badges
+    const bd=document.getElementById('wBadges');
+    bd.innerHTML=earnedB.length?earnedB.map(id=>{
+      const b=BADGES.find(x=>x.id===id);return b?`<div class="cert-badge-item">${b.emoji} ${b.lbl}</div>`:'';
+    }).join(''):'<div style="font-size:.72rem;color:var(--txt2)">No badges this round — keep practising!</div>';
+    saveLB(p,acc,grade);launchConf();goTo('s-win');playWin();
+  },1700);
+}
+
+/* ═══════════════════════════════════════════════
+   LEADERBOARD (localStorage)
+═══════════════════════════════════════════════ */
+function saveLB(p,acc,grade){
+  let lb=[];
+  try{lb=JSON.parse(localStorage.getItem('ff_lb')||'[]');}catch(e){}
+  const A=ANIMALS[p.ak];
+  lb.push({name:p.name,animal:A.emoji,turns:p.turns,correct:p.correct,wrong:p.wrong,acc,grade,date:Date.now()});
+  lb.sort((a,b)=>b.acc-a.acc||(a.turns-b.turns));
+  lb=lb.slice(0,10);
+  try{localStorage.setItem('ff_lb',JSON.stringify(lb));}catch(e){}
+}
+function renderLB(){
+  let lb=[];
+  try{lb=JSON.parse(localStorage.getItem('ff_lb')||'[]');}catch(e){}
+  const el=document.getElementById('lbList');
+  if(!lb.length){el.innerHTML='<div class="lb-empty">No races recorded yet.<br>Complete a race to appear here!</div>';return;}
+  const medals=['🥇','🥈','🥉'];
+  el.innerHTML=lb.map((r,i)=>`
+    <div class="lb-row">
+      <div class="lb-rank" style="color:${i<3?'var(--ny)':'var(--txt2)'}">${medals[i]||i+1}</div>
+      <div class="lb-animal">${r.animal}</div>
+      <div class="lb-info">
+        <div class="lb-player">${r.name}</div>
+        <div class="lb-detail">${r.correct} correct · ${r.turns} turns · ${new Date(r.date).toLocaleDateString()}</div>
+      </div>
+      <div class="lb-score" style="color:var(--ng)">${r.acc}%<br><span style="font-size:.6rem;color:var(--txt2)">${r.grade.split(' ')[0]}</span></div>
+    </div>`).join('');
+}
+function clearLB(){
+  if(confirm('Clear all leaderboard data?')){
+    try{localStorage.removeItem('ff_lb');}catch(e){}
+    renderLB();
+  }
+}
+document.getElementById('s-lb').addEventListener('animationend',renderLB,{once:false});
+// Render LB when visiting
+const origGoTo=goTo;
+window.goTo=function(id){origGoTo(id);if(id==='s-lb')renderLB();};
+
+/* ═══════════════════════════════════════════════
+   BADGES
+═══════════════════════════════════════════════ */
+function checkBadges(p){
+  BADGES.forEach(b=>{
+    if(!earnedB.includes(b.id)&&b.fn(p)){
+      earnedB.push(b.id);
+      const s=document.getElementById('bstrip');s.style.display='flex';
+      const el=document.createElement('div');el.className='bdg';
+      el.textContent=`${b.emoji} ${b.lbl}`;s.appendChild(el);
+      flash(`${b.emoji} ${b.lbl}!`,'#d97706');
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   CONFETTI
+═══════════════════════════════════════════════ */
+function launchConf(){
+  const l=document.getElementById('confL');l.innerHTML='';
+  const cols=['#f43f5e','#ffd700','#34d399','#60a5fa','#f472b6','#a78bfa','#fb923c'];
+  for(let i=0;i<90;i++){
+    const c=document.createElement('div');c.className='cp';
+    c.style.cssText=`left:${Math.random()*100}%;background:${cols[~~(Math.random()*cols.length)]};
+      animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*2}s;
+      width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;
+      border-radius:${Math.random()<.5?'50%':'2px'}`;
+    l.appendChild(c);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   FLASH
+═══════════════════════════════════════════════ */
+function flash(txt,col){
+  document.querySelectorAll('.flash').forEach(e=>e.remove());
+  const el=document.createElement('div');el.className='flash';
+  el.textContent=txt;el.style.background=col||'#1e293b';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1400);
+}
+
+/* ═══════════════════════════════════════════════
+   AUDIO — Web Audio API
+═══════════════════════════════════════════════ */
+let actx=null,bgmNode=null,bgmGain=null;
+function ac(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();return actx;}
+function tone(f,d,tp='sine',v=.1){
+  if(!sfxOn)return;
+  try{const c=ac();const o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);o.type=tp;o.frequency.value=f;
+    g.gain.setValueAtTime(v,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);
+    o.start();o.stop(c.currentTime+d);}catch(e){}
+}
+function playMove(){tone(260+Math.random()*80,.07,'square',.03)}
+function playOk(){[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.13,'sine',.09),i*80))}
+function playBad(){tone(220,.11,'sawtooth',.07);setTimeout(()=>tone(160,.16,'sawtooth',.07),120)}
+function playWin(){[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.28,'sine',.11),i*120))}
+
+function startBGM(){
+  if(!bgmOn)return;
+  try{
+    const c=ac();
+    bgmGain=c.createGain();bgmGain.gain.value=.04;bgmGain.connect(c.destination);
+    // Simple generative ambient loop using oscillators
+    const notes=[130,146,164,174,196,220,246,261];
+    let step=0;
+    function playNote(){
+      if(!bgmOn||!bgmGain)return;
+      const o=c.createOscillator(),g=c.createGain();
+      o.connect(g);g.connect(bgmGain);
+      o.type='sine';o.frequency.value=notes[step%notes.length];
+      step++;
+      g.gain.setValueAtTime(.5,c.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,c.currentTime+0.8);
+      o.start();o.stop(c.currentTime+0.8);
+      bgmNode=setTimeout(playNote,600);
+    }
+    playNote();
+  }catch(e){}
+}
+function stopBGM(){if(bgmNode){clearTimeout(bgmNode);bgmNode=null;}bgmGain=null;}
+
+/* ═══════════════════════════════════════════════
+   SETTINGS TOGGLES
+═══════════════════════════════════════════════ */
+function toggleSound(){
+  // Toggle both SFX and BGM together, keep settings panel in sync
+  const newState=!(sfxOn&&bgmOn);
+  sfxOn=newState; bgmOn=newState;
+  document.getElementById('soundToggle').textContent=newState?'🔊':'🔇';
+  const sfxT=document.getElementById('sfxToggle');
+  const bgmT=document.getElementById('bgmToggle');
+  if(sfxT){sfxT.className='toggle '+(sfxOn?'on':'off');}
+  if(bgmT){bgmT.className='toggle '+(bgmOn?'on':'off');}
+  if(!bgmOn)stopBGM();else startBGM();
+}
+function toggleSFX(){
+  sfxOn=!sfxOn;
+  const el=document.getElementById('sfxToggle');
+  el.className='toggle '+(sfxOn?'on':'off');
+  // Sync topbar icon
+  const allOn=sfxOn&&bgmOn;
+  document.getElementById('soundToggle').textContent=allOn?'🔊':'🔇';
+}
+function toggleBGM(){
+  bgmOn=!bgmOn;
+  const el=document.getElementById('bgmToggle');
+  el.className='toggle '+(bgmOn?'on':'off');
+  if(!bgmOn)stopBGM();else startBGM();
+  const allOn=sfxOn&&bgmOn;
+  document.getElementById('soundToggle').textContent=allOn?'🔊':'🔇';
+}
+function toggleTimer(){timerOn=!timerOn;document.getElementById('timerToggle').classList.toggle('on',timerOn);document.getElementById('timerToggle').classList.toggle('off',!timerOn);}
+
+/* ═══════════════════════════════════════════════
+   OVERLAY HELPERS
+═══════════════════════════════════════════════ */
+function openOv(id){document.getElementById(id).classList.add('open')}
+function closeOv(id){document.getElementById(id).classList.remove('open')}
+
+/* ═══════════════════════════════════════════════
+   RESIZE
+═══════════════════════════════════════════════ */
+let rt;
+window.addEventListener('resize',()=>{
+  clearTimeout(rt);rt=setTimeout(()=>{
+    if(document.getElementById('s-game').classList.contains('active')){buildTrack();refreshP();}
+  },320);
+});
+
+/* ═══════════════════════════════════════════════
+   RESET FOR NEW RACE
+═══════════════════════════════════════════════ */
+function resetForNewRace(){
+  pickStep=1;
+  pickedAnimals={p1:null,p2:null};
+  // Re-enable all animal cards and clear selections
+  document.querySelectorAll('.pick-card').forEach(c=>{
+    c.classList.remove('selected');
+    c.style.borderColor='var(--border)';
+    c.style.boxShadow='';
+    c.style.opacity='1';
+    c.style.pointerEvents='auto';
+  });
+  const btn=document.getElementById('pickProceed');
+  btn.disabled=true;btn.style.opacity='.4';btn.style.cursor='not-allowed';
+  btn._selectedKey=null;
+  document.getElementById('pickSubtitle').textContent='Player 1 — select your racer below';
+  stopBGM();clearTurnTimer();
+}
+
+/* ═══════════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════════ */
+setDiff('medium');
+drawSpinner(0);
+</script>
+</body>
+</html>
